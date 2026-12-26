@@ -145,11 +145,14 @@ describe('what every log says', () => {
           { ...search, source: 'a', tool: 'A', from: '2026-11-01', damaged: 2 },
           { ...search, source: 'a', tool: 'A', oneProject: true },
           { ...search, source: 'b', tool: 'B', result: 'not searched' },
+          { ...search, source: 'd', tool: 'D', oneProject: true },
+          { ...search, source: 'd', tool: 'D' },
           { ...search, source: 'c', tool: 'C', result: 'nothing found' },
         ],
       }),
     );
     assert.match(log, /A: searched \(from 2026-11-01; all dates, one project folder\)\. 2 damaged/);
+    assert.match(log, /D: searched \(all dates\)\./);
     assert.match(log, /B: not searched\./);
     assert.match(log, /C: no history found\./);
     assert.match(log, /hiding of private text was switched off/);

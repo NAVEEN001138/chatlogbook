@@ -2,7 +2,8 @@ import assert from 'node:assert/strict';
 import { utimes } from 'node:fs/promises';
 import path from 'node:path';
 import { describe, it } from 'node:test';
-import { zstdCompressSync } from 'node:zlib';
+import * as zlib from 'node:zlib';
+import { canReadZstd } from '../src/io/files.js';
 import type { Chat } from '../src/model.js';
 import { readUserText } from '../src/sources/app-text.js';
 import { chatgpt } from '../src/sources/chatgpt.js';
@@ -235,10 +236,10 @@ describe('Codex reader', () => {
     assert.equal(chats[0]?.omitted.automaticMessages, 1);
   });
 
-  it('reads chats that Codex has compressed', async (t) => {
+  it('reads chats that Codex has compressed', { skip: !canReadZstd }, async (t) => {
     const folder = await temporaryFolder(t);
     await writeFiles(folder, {
-      'sessions/rollout-1.jsonl.zst': zstdCompressSync(Buffer.from(session)),
+      'sessions/rollout-1.jsonl.zst': zlib.zstdCompressSync(Buffer.from(session)),
       'archived_sessions/rollout-1.jsonl': session,
       'sessions/broken.jsonl.zst': Buffer.from('not zstd'),
     });

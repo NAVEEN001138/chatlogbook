@@ -80,9 +80,12 @@ function describeSearches(searches: readonly DraftSearch[]): string[] {
       const wasTried = runs.some((run) => run.result === 'nothing found');
       return `${tool}: ${wasTried ? 'no history found' : 'not searched'}.`;
     }
+    const isFull = done.some((run) => !run.from && !run.to && !run.oneProject);
+    // A full search covers the narrower ones, so only that one is worth a mention.
+    const scopes = isFull ? ['all dates'] : done.map(describeScope);
     const damaged = Math.max(...done.map((run) => run.damaged));
     const unread = damaged ? ` ${plural(damaged, 'damaged record')} could not be read.` : '';
-    return `${tool}: searched (${done.map(describeScope).join('; ')}).${unread}`;
+    return `${tool}: searched (${scopes.join('; ')}).${unread}`;
   });
 }
 
