@@ -27,19 +27,26 @@ Then go to the folder where you want the log:
 ```sh
 chatlogbook list --project path/to/assignment    # see which chats there are
 chatlogbook collect --project path/to/assignment # choose chats, get a draft
+chatlogbook answer                               # write your answers, one question at a time
 chatlogbook check                                # see what is still empty
 chatlogbook render                               # write ai-log.md and ai-log.docx
 ```
 
-`collect` writes `ai-log.draft.json`. Open it in a text editor and write your answers between the quotes:
+`answer` shows each prompt and asks what your course wants to know:
 
-```json
-"student": {
-  "aim": "Find out what happens with a book that is returned early.",
-  "changes": "Used the max() call as it was.",
-  "reflection": "My own test for -3 now gives 0."
-}
+```text
+--- Prompt 2 of 6, 2026-11-02 09:13, Claude Code 2.1.0 (claude-sonnet-5) ---
+Prompt: What happens when days_late is negative? | I think it should be 0
+Output: Now it returns a negative fine, which is wrong. Use `max(days_late, 0)`: | days_late | before | after | | --- | --- | --- | | -3 | -0.75 | 0.0 | | 4 | 1.0 | 1.0 |
+
+Aim: What did you want to achieve with this prompt?
+(/same uses your answer from prompt 1)
+>
 ```
+
+Every answer is saved at once. Press Enter to skip a question, type `/back` to return, `/out` to leave the prompt out of the log, or `/quit` to stop and go on later. `/same 3` uses **your own** earlier answer again for a run of follow-up prompts. The tool never suggests an answer.
+
+You can also edit `ai-log.draft.json` in a text editor. Write your answers between the quotes under `"about"` and `"student"`.
 
 For ChatGPT, first [export your data](https://help.openai.com/en/articles/7260999-how-do-i-export-my-chatgpt-history-and-data), then add `--export <the zip file>` to `list` and `collect`.
 
@@ -55,6 +62,7 @@ This is a part of [`examples/ai-log.md`](examples/ai-log.md), made from invented
 >
 > - Chats found: 4. Included: 3. Left out: 1.
 > - Prompts in this log: 5. Left out by the student: 1.
+> - Dates and times are in the time zone UTC.
 > - Private parts hidden and marked in the text: password: 1, email: 1, home folder: 1.
 >
 > Not included from the chats in this log:
@@ -78,6 +86,7 @@ This is a part of [`examples/ai-log.md`](examples/ai-log.md), made from invented
 | --------- | --------------------------------------------------------------------- |
 | `list`    | Shows the chats found, with id, date, tool, prompts, title and folder |
 | `collect` | Copies the chats you choose into the draft                            |
+| `answer`  | Asks you every empty question, one at a time                          |
 | `check`   | Lists empty answers and private text in what you wrote                |
 | `render`  | Writes the log as Markdown and Word                                   |
 
@@ -95,26 +104,26 @@ This is a part of [`examples/ai-log.md`](examples/ai-log.md), made from invented
 
 **To leave a prompt out**, set `"include": false`. The log counts it as left out.
 
-Exit codes: `0` success, `1` `check` found something to fix, `2` wrong use or an unreadable file, `3` an unexpected error.
+Exit codes: `0` success, `1` `check` found something to fix, `2` wrong use, or a file that cannot be read or saved, `3` an unexpected error.
 
 ## Hiding private text
 
-Before anything is written, these parts are replaced with a visible marker such as `[hidden: email]`: keys and tokens, private key blocks, passwords, email addresses, phone numbers, home folder paths, your username, and your own list of words.
+Before anything is written, these parts are replaced with a visible marker such as `[hidden: email]`: keys and tokens, private key blocks, passwords, one-time codes, email addresses, phone numbers, card and bank account numbers, some identity numbers, home folder paths, your username, and your own list of words.
 
-**This can miss things.** It knows common patterns, not meaning. It does not know the names of people, addresses, or a password written in an ordinary sentence. It can also hide something harmless. Read the whole log before you hand it in.
+**This can miss things.** It knows common patterns, not meaning. It does not know the names of people, addresses, or a password without a word such as "password" next to it. We wrote 42 new invented examples to test the rules: 31 came out right. Those were then used to improve the rules, so the result is better now, but nobody has measured by how much. [`test/corpus/missed.txt`](test/corpus/missed.txt) lists what is known to be missed. It can also hide something harmless. Read the whole log before you hand it in.
 
 The draft holds your chats as plain text. Keep it out of shared folders and out of git.
 
 ## Limits
 
 - **It proves nothing.** You can leave chats out or edit the text. The log shows counts, but the draft is an ordinary file that you control.
-- **The ChatGPT reader has only been tested with invented exports**, not with a real one. The Claude Code and Codex readers have been tried on the real history of one Windows computer.
+- **The ChatGPT reader has only been tested with invented exports**, not with a real one. An earlier build of the Claude Code and Codex readers was tried on the real history of one computer, where only counts were checked. The current build, with its commands and its rules for hiding, has only run on invented chats.
 - It has only been run on Windows so far. The automatic checks for Linux and macOS are written but have not run yet.
 - These file formats are not documented by their makers and can change at any time.
 - It only sees chats that are still on this computer. Claude Code deletes old chats after a while ([`cleanupPeriodDays`](https://code.claude.com/docs/en/settings-reference)), so collect during the course, not only at the end.
 - No readers yet for Claude.ai, Gemini, Copilot, Cursor or Antigravity.
 - Tool calls, hidden reasoning, attachments and sub-agent chats are counted, not shown.
-- The draft is a JSON file. A missing quotation mark breaks it; the error message says where.
+- The draft is a JSON file. If you edit it by hand, a missing quotation mark breaks it; the error message says where. `chatlogbook answer` avoids that.
 - `utrecht-style` and `maastricht-style` follow the field order of public examples from [Utrecht University](https://students.uu.nl/sites/default/files/260715%20Example%20prompt%20log%20and%20AI%20statement.pdf) and [Maastricht University](https://www.maastrichtuniversity.nl/file/genai-diary-template-v20250122pdf). Neither university made, checked or approved them. Utrecht's example has short summaries of the output; this tool shows the full output.
 - Always follow your own course's rules. Ask your teacher if this format is accepted.
 

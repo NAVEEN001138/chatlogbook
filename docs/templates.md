@@ -26,7 +26,7 @@ A complete example is [`examples/course-template.json`](../examples/course-templ
 
 ### `about` and `closing`
 
-Each item has a `label` (shown in the log) and a `key` (the name in the draft: letters and digits only). Optional: `required` (`true` or `false`) and `help`, a short hint that `check` shows.
+Each item has a `label` (shown in the log) and a `key` (the name in the draft: letters and digits only). Optional: `required` (`true` or `false`) and `help`, the question that `answer` asks.
 
 ### `fields`
 
@@ -42,7 +42,7 @@ Each item has a `label` and a `value`. These values are filled in by the tool:
 | `prompt`       | The prompt. Every template needs it |
 | `output`       | The answer. Every template needs it |
 
-Everything else is written by the student. Choose your own name after `student.`, for example `student.verdict`. These fields can also have `required` and `help`.
+Everything else is written by the student. Choose your own name after `student.`, for example `student.verdict`. These fields can also have `required` and `help`. Write `help` as a question: `answer` shows it to the student.
 
 In a table, a prompt or answer longer than 600 characters or 12 lines moves to the end of the log. It is shown there in full, and the table refers to it.
 

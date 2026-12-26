@@ -68,6 +68,10 @@ Take care of these points; each one was a real problem in an existing reader:
 
 To check a reader on your own history, print only counts.
 
+## Change what is hidden
+
+Add lines to `test/corpus/hide.txt` (the secret is marked) and to `test/corpus/keep.txt` first. Then change `src/redact/`. A rule that hides more needs lines that show what must stay readable. If a case cannot be solved, put it in `missed.txt`.
+
 ## Add a course layout
 
 Layouts of single courses do not need a code change: see [docs/templates.md](docs/templates.md).
