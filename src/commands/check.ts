@@ -41,7 +41,7 @@ export async function check(args: string[], context: Context): Promise<number> {
   print(
     context,
     toFix > 0
-      ? `\n${toFix} to fix in ${path.basename(file)}.`
+      ? `\n${toFix} to fix in ${path.basename(file)}. To fill in empty answers: chatlogbook answer`
       : `\n${path.basename(file)} is complete. Next: chatlogbook render`,
   );
   return toFix > 0 ? 1 : 0;

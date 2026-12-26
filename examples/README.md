@@ -16,6 +16,7 @@ To make it again, run these commands in this folder. In Git Bash on Windows, fir
 chatlogbook list --data claude-code=history/claude --data codex=history/codex --export chatgpt-export
 chatlogbook collect --all --out my-log.draft.json --project /home/sam/courses/cs101 --data claude-code=history/claude --data codex=history/codex --export chatgpt-export
 chatlogbook collect 1add --out my-log.draft.json --export chatgpt-export --source chatgpt
+chatlogbook answer my-log.draft.json
 chatlogbook check my-log.draft.json
 chatlogbook render my-log.draft.json
 ```

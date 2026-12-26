@@ -71,6 +71,8 @@ export interface Draft {
 }
 
 export const DRAFT_HELP = [
+  'The easiest way to fill this in is the command: chatlogbook answer',
+  'You can also edit this file.',
   'Write your answers between the quotes under "about" and in the "student" part of each entry.',
   'Inside the quotes, write \\n for a new line and \\" for a quotation mark.',
   'Set "include" to false to leave a prompt out. The log will say how many were left out.',

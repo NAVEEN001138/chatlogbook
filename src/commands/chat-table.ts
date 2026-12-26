@@ -1,8 +1,8 @@
-import { stripVTControlCharacters } from 'node:util';
 import { formatTime } from '../dates.js';
 import type { Chat } from '../model.js';
 import type { Redactor } from '../redact/redactor.js';
 import { marker } from '../redact/rule.js';
+import { oneLine, shorten } from './terminal-text.js';
 
 /** What a list of chats shows. It holds no messages, so thousands of chats stay small. */
 export interface ChatRow {
@@ -17,21 +17,6 @@ export interface ChatRow {
 
 const MAX_TITLE = 48;
 const MAX_FOLDER = 36;
-
-/** One line without control characters: a chat must not be able to steer the terminal. */
-const oneLine = (text: string): string =>
-  stripVTControlCharacters(text)
-    // eslint-disable-next-line no-control-regex -- removing them is the point
-    .replace(/[\u0000-\u001F\u007F-\u009F\u200B-\u200F\u202A-\u202E\u2066-\u2069]+/g, ' ')
-    .trim();
-
-function shorten(text: string, length: number, keep: 'start' | 'end'): string {
-  const characters = Array.from(text);
-  if (characters.length <= length) return text;
-  return keep === 'start'
-    ? `${characters.slice(0, length - 3).join('')}...`
-    : `...${characters.slice(3 - length).join('')}`;
-}
 
 export function toRow(chat: Chat, redactor: Redactor): ChatRow {
   const [first] = chat.exchanges;

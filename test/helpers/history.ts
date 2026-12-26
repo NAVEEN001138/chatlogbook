@@ -2,6 +2,7 @@ import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { PassThrough } from 'node:stream';
+import { setTimeout } from 'node:timers/promises';
 import type { TestContext } from 'node:test';
 import type { Context } from '../../src/commands/context.js';
 import type { Chat } from '../../src/model.js';
@@ -133,5 +134,60 @@ export async function runIn(
     isInteractive: options.answers !== undefined,
   };
   const code = await run(args, context);
+  return { code, ...chunks };
+}
+
+/**
+ * Runs a command that asks questions, like a person: each answer is typed only after the prompt
+ * `> ` appears. The input is closed after the last answer. A function runs between two answers, and a list
+ * is typed with pauses.
+ */
+export async function converse(
+  cwd: string,
+  args: string[],
+  answers: (string | string[] | (() => Promise<void>))[],
+  { isTerminal = false } = {},
+): Promise<{ code: number; out: string; err: string }> {
+  const stdin = new PassThrough();
+  const stdout = Object.assign(new PassThrough(), { isTTY: isTerminal, columns: 80 });
+  const stderr = new PassThrough();
+  const chunks = { out: '', err: '' };
+  const queue = [...answers];
+  let answered = 0;
+  const reply = async (): Promise<void> => {
+    const next = queue.shift();
+    if (next === undefined) stdin.end();
+    else if (typeof next === 'string') stdin.write(next);
+    else if (Array.isArray(next)) {
+      for (const part of next) {
+        stdin.write(part);
+        await setTimeout(100);
+      }
+    } else {
+      await next();
+      await reply();
+    }
+  };
+  stdout.on('data', (chunk: Buffer) => {
+    chunks.out += chunk.toString();
+    // A real terminal gets codes to move the cursor in front of the prompt.
+    // eslint-disable-next-line no-control-regex
+    const prompts = chunks.out.match(/\n(?:\u001B\[\d*[A-Z])*> /g)?.length ?? 0;
+    if (prompts > answered) {
+      answered = prompts;
+      void reply();
+    }
+  });
+  stderr.on('data', (chunk: Buffer) => (chunks.err += chunk.toString()));
+  const code = await run(args, {
+    cwd,
+    env: {},
+    home: path.join(cwd, 'home'),
+    username: 'samdoe42',
+    stdin,
+    stdout,
+    stderr,
+    isInteractive: true,
+  });
   return { code, ...chunks };
 }

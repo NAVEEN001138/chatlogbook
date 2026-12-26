@@ -1,4 +1,5 @@
 import { readFile } from 'node:fs/promises';
+import { answer, ANSWER_HELP } from './commands/answer.js';
 import { check, CHECK_HELP } from './commands/check.js';
 import { collect, COLLECT_HELP } from './commands/collect.js';
 import { print, warn, type Context } from './commands/context.js';
@@ -16,6 +17,7 @@ Usage: chatlogbook <command> [options]
 
   list       Show the chats found on this computer
   collect    Copy the chats you choose into a draft file
+  answer     Answer the questions of your course, one at a time
   check      List what is still missing in the draft
   render     Write the log as Markdown and Word
 
@@ -25,6 +27,7 @@ Version: chatlogbook --version`;
 const COMMANDS = new Map([
   ['list', { run: list, help: LIST_HELP }],
   ['collect', { run: collect, help: COLLECT_HELP }],
+  ['answer', { run: answer, help: ANSWER_HELP }],
   ['check', { run: check, help: CHECK_HELP }],
   ['render', { run: render, help: RENDER_HELP }],
 ]);

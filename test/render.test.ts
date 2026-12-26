@@ -198,12 +198,16 @@ describe('characters that hide something', () => {
       // eslint-disable-next-line no-control-regex -- looking for exactly these
       assert.ok(!/[\u0000-\u0008\u000B-\u001F\u007F-\u009F\u202A-\u202E\u2066-\u2069]/.test(log));
       const tokens = walk(new Lexer().lex(log));
+      const tables = tokens.filter((token) => token.type === 'table') as Tokens.Table[];
       const codes = tokens.filter((token) => token.type === 'code') as Tokens.Code[];
-      assert.deepEqual(
-        codes.map((token) => token.text),
-        [shown, harmless],
-      );
-      const [about] = tokens.filter((token) => token.type === 'table') as Tokens.Table[];
+      // The Utrecht layout shows short messages inside its table.
+      const cells = tables.at(-1)?.rows[0]?.slice(3, 5) ?? [];
+      const messages =
+        name === 'utrecht-style'
+          ? cells.map((cell) => visible(cell.tokens))
+          : codes.map((token) => token.text);
+      assert.deepEqual(messages, [shown, harmless]);
+      const [about] = tables;
       assert.equal(visible(about?.rows[0]?.[1]?.tokens ?? []), shown);
       assert.ok(log.includes(harmless.trimEnd()));
     }

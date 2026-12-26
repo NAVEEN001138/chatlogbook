@@ -19,7 +19,7 @@ import { scan } from './scan.js';
 
 export const COLLECT_HELP = `Usage: chatlogbook collect [chat ids] [filters] [options]
 
-Copies the chats you choose into a draft file that you can edit. Without ids it shows a list to
+Copies the chats you choose into a draft file. Without ids it shows a list to
 choose from. Run it again to add more: everything you wrote stays.
 
 Options:
@@ -134,7 +134,7 @@ function report(context: Context, draft: Draft, summary: MergeSummary, file: str
   const counts = kinds.map((kind) => `${kind}: ${hidden[kind] ?? 0}`).join(', ');
   print(context, `  Hidden private parts: ${counts || 'none found'}`);
   print(context, '\nHiding can miss things. Read the draft before you share anything.');
-  print(context, 'Next: write your answers in the draft, then run: chatlogbook check');
+  print(context, 'Next: chatlogbook answer');
 }
 
 export async function collect(args: string[], context: Context): Promise<number> {
