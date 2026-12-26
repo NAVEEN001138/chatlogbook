@@ -35,6 +35,7 @@ const draftOf = (entries: DraftEntry[], more: Partial<Draft> = {}): Draft => ({
   format: DRAFT_FORMAT,
   help: [],
   template: 'general',
+  timeZone: 'Europe/Amsterdam',
   about: {},
   redaction: { on: true, ownWords: 0 },
   searches: [],
@@ -136,6 +137,24 @@ describe('what every log says', () => {
     );
   });
 
+  it('counts what belongs to a prompt that was switched off', () => {
+    const off = entry('x', 'y', { include: false });
+    off.record.omitted = { attachments: 1, toolCalls: 4 };
+    const draft = draftOf([entry('q', 'a'), off]);
+    assert.match(markdown(draft), /attachments and images: 1\n/);
+    assert.match(markdown(draft), /tool calls and their results: 4\n/);
+    assert.doesNotMatch(markdown(draft), /not counted here/);
+    // What a deleted prompt had is unknown, and the log has to say so.
+    const [chat] = draft.chats;
+    if (chat) chat.prompts = 3;
+    assert.match(markdown(draft), /not counted here: what belonged to prompts deleted/);
+  });
+
+  it('names the time zone once', () => {
+    const log = markdown(draftOf([entry('q', 'a')]));
+    assert.equal(log.split('Europe/Amsterdam').length, 2);
+  });
+
   it('says what was searched, once for each tool', () => {
     const search = { from: '', to: '', oneProject: false, damaged: 0, result: 'searched' as const };
     const log = markdown(
@@ -161,6 +180,40 @@ describe('what every log says', () => {
   it('marks what the student has not written', () => {
     assert.equal(markdown(draftOf([entry('q', 'a')])).split('to complete').length - 1, 6);
     assert.match(markdown(draftOf([])), /contains no prompts/);
+  });
+});
+
+describe('characters that hide something', () => {
+  const attack = 'gpj.\u202Eexe\u0000 \u0007bell \u2067isolate\u2069 \u001B[31mred';
+  const shown = 'gpj.[U+202E]exe[U+0000] [U+0007]bell [U+2067]isolate[U+2069] [U+001B][31mred';
+  const harmless = '👩‍💻 👨‍👩‍👧 مرحبا\u200F! שלום\u200E می‌خواهم क्‍ष\ttab';
+
+  it('are visible in Markdown, in code blocks, tables and answers', () => {
+    const student = { aim: attack, changes: 'x', reflection: harmless };
+    for (const { name } of BUILTIN_TEMPLATES) {
+      const log = markdown(
+        draftOf([entry(attack, harmless, { student })], { about: { name: attack } }),
+        name,
+      );
+      // eslint-disable-next-line no-control-regex -- looking for exactly these
+      assert.ok(!/[\u0000-\u0008\u000B-\u001F\u007F-\u009F\u202A-\u202E\u2066-\u2069]/.test(log));
+      const tokens = walk(new Lexer().lex(log));
+      const codes = tokens.filter((token) => token.type === 'code') as Tokens.Code[];
+      assert.deepEqual(
+        codes.map((token) => token.text),
+        [shown, harmless],
+      );
+      const [about] = tokens.filter((token) => token.type === 'table') as Tokens.Table[];
+      assert.equal(visible(about?.rows[0]?.[1]?.tokens ?? []), shown);
+      assert.ok(log.includes(harmless.trimEnd()));
+    }
+  });
+
+  it('are visible in Word', async () => {
+    const log = buildLog(draftOf([entry(attack, harmless)]), template('general'));
+    const { paragraphs } = await readDocx(await renderDocx(log));
+    assert.ok(paragraphs.includes(shown));
+    assert.ok(paragraphs.includes(harmless));
   });
 });
 
@@ -228,10 +281,10 @@ describe('Word', () => {
     }
   });
 
-  it('replaces characters that XML cannot hold with a visible sign', async () => {
+  it('shows characters that XML cannot hold', async () => {
     const draft = draftOf([entry('a\u0000b\u001Bc\uD800d\uFFFFe', HOSTILE)]);
     const { paragraphs } = await readDocx(await renderDocx(buildLog(draft, template('general'))));
-    assert.ok(paragraphs.includes('a\uFFFDb\uFFFDc\uFFFDd\uFFFDe'));
+    assert.ok(paragraphs.includes('a[U+0000]b[U+001B]c\uFFFDd[U+FFFF]e'));
     assert.ok(paragraphs.join('\n').includes(HOSTILE));
   });
 });

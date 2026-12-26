@@ -13,6 +13,7 @@
 
 - Chats found: 4. Included: 3. Left out: 1.
 - Prompts in this log: 5. Left out by the student: 1.
+- Dates and times are in the time zone UTC.
 - Claude Code: searched (all dates).
 - Codex: searched (all dates).
 - ChatGPT: searched (all dates).

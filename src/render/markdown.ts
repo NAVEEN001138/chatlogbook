@@ -1,4 +1,5 @@
 import type { Block, Cell, LogDocument } from './blocks.js';
+import { showHiddenCharacters } from './characters.js';
 
 /** Characters that can start markup anywhere in a line. */
 const INLINE_MARKUP = /[\\`*_[\]<>|~$&]/g;
@@ -17,7 +18,10 @@ function escapeLine(line: string): string {
     .replace(/^\s+/, (space) => '&nbsp;'.repeat(space.replaceAll('\t', '    ').length));
 }
 
-const toLines = (text: string): string[] => text.trimEnd().split(/\r\n|\r|\n/);
+const toLines = (text: string): string[] =>
+  showHiddenCharacters(text)
+    .trimEnd()
+    .split(/\r\n|\r|\n/);
 
 /** Any text as Markdown that shows exactly that text, joined with the given line break. */
 function escapeText(text: string, lineBreak: string): string {
@@ -30,7 +34,8 @@ function inline(cell: Cell, lineBreak: string): string {
 }
 
 /** A code block whose fence is longer than any run of backticks inside, so nothing can close it. */
-function fence(text: string): string {
+function fence(content: string): string {
+  const text = showHiddenCharacters(content);
   let longest = 2;
   for (const [run] of text.matchAll(/`{3,}/g)) longest = Math.max(longest, run.length);
   const mark = '`'.repeat(longest + 1);

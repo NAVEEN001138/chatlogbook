@@ -1,5 +1,6 @@
 import { asArray, asObject, asString, isObject, type JsonObject } from '../json.js';
 import { parseEditedJson } from '../edited-json.js';
+import { isTimeZone } from '../dates.js';
 import { UserError } from '../errors.js';
 import { OMISSIONS, type OmissionCounts } from '../model.js';
 import { HIDDEN_KINDS, type HiddenCounts } from '../redact/rule.js';
@@ -59,6 +60,8 @@ export interface Draft {
   help: string[];
   /** A built-in template, or the path of a course template as seen from the draft. */
   template: string;
+  /** Time zone of every `date` in the draft, such as `Europe/Amsterdam`. */
+  timeZone: string;
   /** Details for the top of the log, written by the student. */
   about: Record<string, string>;
   redaction: { on: boolean; ownWords: number };
@@ -100,6 +103,17 @@ class DraftReader {
     if (typeof value === 'string') return value;
     this.fail(where, `"${key}" must be text in quotes`);
     return '';
+  }
+
+  timeZone(source: JsonObject): string {
+    const name = this.text(source, 'timeZone', 'The draft');
+    if (name && !isTimeZone(name)) {
+      this.fail(
+        'The draft',
+        `has the unknown "timeZone" "${name}". Use a name such as "Europe/Amsterdam"`,
+      );
+    }
+    return name;
   }
 
   texts(value: unknown, where: string): Record<string, string> {
@@ -184,6 +198,7 @@ export function parseDraft(text: string, file: string): Draft {
     format: DRAFT_FORMAT,
     help: DRAFT_HELP,
     template: asString(source['template']) || 'general',
+    timeZone: reader.timeZone(source),
     about: reader.texts(source['about'], '"about"'),
     redaction: {
       on: redaction['on'] !== false,

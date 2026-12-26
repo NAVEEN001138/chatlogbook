@@ -122,6 +122,7 @@ function coverageBlocks(draft: Draft, shown: readonly DraftEntry[]): Block[] {
     `Chats found: ${draft.chats.length}. Included: ${included.length}. Left out: ${leftOut}` +
       (copies > 0 ? ` (${plural(copies, 'copy', 'copies')} of an included chat).` : '.'),
     `Prompts in this log: ${shown.length}. Left out by the student: ${excluded + deleted}.`,
+    `Dates and times are in the time zone ${draft.timeZone}.`,
     ...describeSearches(draft.searches),
     'Chats that were deleted, or that are in other tools, accounts or computers, are not counted.',
     describeHidden(draft, shown),
@@ -130,12 +131,21 @@ function coverageBlocks(draft: Draft, shown: readonly DraftEntry[]): Block[] {
     items.push(`Prompts whose text the student edited after it was collected: ${edited}.`);
   }
 
+  // Prompts that the student switched off count too: they belong to a chat in this log.
   const omitted: OmissionCounts = {};
   for (const chat of included) addCounts(omitted, chat.omitted);
-  for (const entry of shown) addCounts(omitted, entry.record.omitted);
+  for (const { record } of draft.entries) {
+    if (shownChats.has(record.chat)) addCounts(omitted, record.omitted);
+  }
   const omissions = OMISSIONS.filter((kind) => omitted[kind] || ALWAYS_LISTED.has(kind)).map(
     (kind) => `${OMISSION_LABELS[kind]}: ${omitted[kind] ?? 0}`,
   );
+  const limits: string[] = [];
+  if (included.some((chat) => deletedFrom(chat) > 0)) limits.push('prompts deleted from the draft');
+  if (draft.searches.some(({ from, to }) => from || to))
+    limits.push('prompts outside the dates searched');
+  if (limits.length > 0)
+    omissions.push(`not counted here: what belonged to ${limits.join(' and ')}`);
   return [
     { type: 'heading', level: 2, text: 'What this log covers' },
     { type: 'paragraph', cell: text(SELF_REPORT), strong: true },

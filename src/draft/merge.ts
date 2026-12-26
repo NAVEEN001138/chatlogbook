@@ -1,4 +1,4 @@
-import { formatLocal } from '../dates.js';
+import { formatTime, localTimeZone } from '../dates.js';
 import { findCopies, type Item } from '../dedupe.js';
 import { shortHash } from '../hash.js';
 import type { Chat, Exchange, OmissionCounts } from '../model.js';
@@ -52,7 +52,7 @@ export const isEdited = (entry: DraftEntry): boolean =>
 const emptyAnswers = (keys: readonly string[]): Record<string, string> =>
   Object.fromEntries(keys.map((key) => [key, '']));
 
-function toEntry(chat: Chat, exchange: Exchange, input: MergeInput): DraftEntry {
+function toEntry(chat: Chat, exchange: Exchange, input: MergeInput, timeZone: string): DraftEntry {
   const prompt = input.redact(exchange.prompt);
   const output = input.redact(exchange.output);
   const hidden = { ...prompt.hidden };
@@ -61,7 +61,7 @@ function toEntry(chat: Chat, exchange: Exchange, input: MergeInput): DraftEntry 
   }
   return {
     id: exchange.id,
-    date: formatLocal(exchange.at),
+    date: formatTime(exchange.at, timeZone),
     tool: `${chat.tool} ${exchange.toolVersion}`.trim(),
     model: exchange.model,
     include: true,
@@ -116,6 +116,8 @@ function mergeSearches(
  */
 export function mergeIntoDraft(input: MergeInput): { draft: Draft; summary: MergeSummary } {
   const { previous, selected } = input;
+  // One draft uses one time zone, also when the student collects again while travelling.
+  const timeZone = previous?.timeZone ?? localTimeZone();
   const summary: MergeSummary = {
     added: 0,
     updated: 0,
@@ -133,7 +135,7 @@ export function mergeIntoDraft(input: MergeInput): { draft: Draft; summary: Merg
 
   const collected = selected.map((chat) => ({
     chat,
-    fresh: chat.exchanges.map((exchange) => toEntry(chat, exchange, input)),
+    fresh: chat.exchanges.map((exchange) => toEntry(chat, exchange, input, timeZone)),
   }));
   const copies = findCopies([
     ...[...entries.values()].map((entry) => toItem(entry, true)),
@@ -190,6 +192,7 @@ export function mergeIntoDraft(input: MergeInput): { draft: Draft; summary: Merg
     format: DRAFT_FORMAT,
     help: DRAFT_HELP,
     template: input.template,
+    timeZone,
     about: { ...emptyAnswers(input.aboutKeys), ...previous?.about },
     redaction: {
       on: input.redaction.on && (previous?.redaction.on ?? true),

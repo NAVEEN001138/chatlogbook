@@ -1,6 +1,7 @@
 import { createReadStream } from 'node:fs';
 import { readdir, rename, rm, stat, writeFile } from 'node:fs/promises';
 import path from 'node:path';
+import { setTimeout } from 'node:timers/promises';
 import * as zlib from 'node:zlib';
 
 /** Every file below `folder` whose name `accept` allows, in a stable order. Links are not followed. */
@@ -43,6 +44,18 @@ export function openStream(file: string): AsyncIterable<Buffer> {
   return unpacked as AsyncIterable<Buffer>;
 }
 
+/** On Windows a virus scanner or editor can hold the old file for a moment, so try again. */
+async function replaceFile(from: string, to: string, attempts = 5): Promise<void> {
+  try {
+    await rename(from, to);
+  } catch (error) {
+    const { code = '' } = error as NodeJS.ErrnoException;
+    if (attempts <= 1 || !['EPERM', 'EACCES', 'EBUSY'].includes(code)) throw error;
+    await setTimeout(60);
+    await replaceFile(from, to, attempts - 1);
+  }
+}
+
 /**
  * Writes the whole file or nothing: a crash or a full disk never leaves half a draft behind.
  * The file is readable only by its owner where the system supports that.
@@ -51,7 +64,7 @@ export async function writeFileSafely(file: string, content: string | Buffer): P
   const temporary = `${file}.${process.pid}.tmp`;
   try {
     await writeFile(temporary, content, { mode: 0o600 });
-    await rename(temporary, file);
+    await replaceFile(temporary, file);
   } catch (error) {
     await rm(temporary, { force: true });
     throw error;

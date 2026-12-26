@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { parseSelection } from '../src/commands/picker.js';
-import { formatLocal, parseDay } from '../src/dates.js';
+import { formatTime, parseDay } from '../src/dates.js';
 import type { Chat } from '../src/model.js';
 import { filterChat } from '../src/select.js';
 
@@ -61,8 +61,8 @@ describe('dates', () => {
   });
 
   it('writes local time', () => {
-    assert.equal(formatLocal(new Date(2026, 0, 5, 9, 7)), '2026-01-05 09:07');
-    assert.equal(formatLocal(null), '');
+    assert.equal(formatTime(new Date(2026, 0, 5, 9, 7)), '2026-01-05 09:07');
+    assert.equal(formatTime(null), '');
   });
 });
 

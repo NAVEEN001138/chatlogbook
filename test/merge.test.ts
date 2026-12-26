@@ -116,12 +116,23 @@ describe('collecting again', () => {
   });
 });
 
+describe('time zones', () => {
+  it('keeps the time zone of the draft when the computer has another one', () => {
+    const { draft } = merge(null, [chat('a', ['q1', 'a1'])]);
+    draft.timeZone = 'Asia/Kolkata';
+    const next = merge(draft, [chat('a', ['q1', 'a1'], ['q2', 'a2'])]);
+    assert.equal(next.draft.timeZone, 'Asia/Kolkata');
+    assert.equal(next.draft.entries[1]?.date, '2026-11-01 15:31');
+  });
+});
+
 describe('reading a draft edited by hand', () => {
   const { draft } = merge(null, [chat('a', ['q1', 'a1'], ['q2', 'a2'])]);
 
   it('names each mistake with its place', () => {
     const broken = structuredClone(draft) as unknown as { entries: Record<string, unknown>[] };
     Object.assign(broken.entries[0] ?? {}, { include: 'yes', prompt: 5, student: 'text' });
+    Object.assign(broken, { timeZone: 'Amsterdam' });
     Object.assign(broken.entries[1] ?? {}, { id: draft.entries[0]?.id });
     assert.throws(
       () => parseDraft(JSON.stringify(broken), 'd.json'),
@@ -131,6 +142,7 @@ describe('reading a draft edited by hand', () => {
           'entry 1: "prompt" must be text',
           'entry 1, "student": must be a group',
           'entry 2: has the same "id"',
+          'unknown "timeZone" "Amsterdam"',
         ].every((part) => error.message.includes(part)),
     );
   });

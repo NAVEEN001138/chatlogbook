@@ -1,5 +1,5 @@
 import { stripVTControlCharacters } from 'node:util';
-import { formatLocal } from '../dates.js';
+import { formatTime } from '../dates.js';
 import type { Chat } from '../model.js';
 import type { Redactor } from '../redact/redactor.js';
 import { marker } from '../redact/rule.js';
@@ -38,7 +38,7 @@ export function toRow(chat: Chat, redactor: Redactor): ChatRow {
   const folder = redactor.redact(chat.folders[0] ?? '').text.replace(marker('home folder'), '~');
   return {
     id: chat.id,
-    date: formatLocal(first?.at ?? null),
+    date: formatTime(first?.at ?? null),
     time: first?.at?.getTime() ?? 0,
     tool: chat.tool,
     prompts: chat.exchanges.length,

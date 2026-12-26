@@ -18,6 +18,7 @@ import {
   WidthType,
 } from 'docx';
 import type { Block, Cell, LogDocument } from './blocks.js';
+import { showHiddenCharacters } from './characters.js';
 
 /** A4 with 2 cm margins, in twentieths of a point. */
 const PAGE = { width: 11906, height: 16838, margin: 1134 };
@@ -27,20 +28,7 @@ const BORDER = { style: BorderStyle.SINGLE, size: 4, color: 'BFBFBF' };
 const BORDERS = { top: BORDER, bottom: BORDER, left: BORDER, right: BORDER };
 const CELL_MARGINS = { top: 60, bottom: 60, left: 100, right: 100 };
 
-/**
- * XML cannot hold most control characters or half of a surrogate pair, and Word refuses to open a
- * file with one. They become a visible replacement sign instead of disappearing.
- */
-export function toXmlText(text: string): string {
-  return (
-    text
-      .toWellFormed()
-      // eslint-disable-next-line no-control-regex -- these characters are the point
-      .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\uFFFE\uFFFF]/g, '\uFFFD')
-  );
-}
-
-const toLines = (text: string): string[] => toXmlText(text).split(/\r\n|\r|\n/);
+const toLines = (text: string): string[] => showHiddenCharacters(text).split(/\r\n|\r|\n/);
 
 const cellRun = (line: string, cell: Cell): TextRun =>
   new TextRun(cell.tone === 'note' ? { text: line, italics: true, color: GREY } : line);
@@ -93,18 +81,21 @@ function renderBlock(block: Block, width: number): (Paragraph | Table)[] {
     case 'heading':
       return [
         new Paragraph({
-          text: toXmlText(block.text),
+          text: showHiddenCharacters(block.text),
           heading: HEADINGS[block.level - 1] ?? 'Heading3',
         }),
       ];
     case 'label':
-      return [new Paragraph({ style: 'Label', text: toXmlText(block.text) })];
+      return [new Paragraph({ style: 'Label', text: showHiddenCharacters(block.text) })];
     case 'paragraph':
       return cellParagraphs(block.cell, block.strong);
     case 'list':
       return block.items.map(
         (item) =>
-          new Paragraph({ text: toXmlText(item), numbering: { reference: 'bullets', level: 0 } }),
+          new Paragraph({
+            text: showHiddenCharacters(item),
+            numbering: { reference: 'bullets', level: 0 },
+          }),
       );
     case 'pairs': {
       const label = Math.floor(width * 0.28);
@@ -127,7 +118,7 @@ export async function renderDocx(log: LogDocument): Promise<Buffer> {
   const width = (isLandscape ? PAGE.height : PAGE.width) - 2 * PAGE.margin;
   const document = new Document({
     creator: 'chatlogbook',
-    title: toXmlText(log.title),
+    title: showHiddenCharacters(log.title),
     styles: {
       default: {
         document: { run: { font: 'Calibri', size: 21 }, paragraph: { spacing: { after: 80 } } },

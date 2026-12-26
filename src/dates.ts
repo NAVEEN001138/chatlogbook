@@ -1,12 +1,36 @@
 import { UserError } from './errors.js';
 
-const pad = (n: number): string => String(n).padStart(2, '0');
+/** The name of this computer's time zone, such as `Europe/Amsterdam`. */
+export const localTimeZone = (): string => Intl.DateTimeFormat().resolvedOptions().timeZone;
 
-/** `2026-12-27 14:05` in the computer's own time zone, or an empty string. */
-export function formatLocal(date: Date | null): string {
+const formatters = new Map<string, Intl.DateTimeFormat>();
+
+/** `2026-12-27 14:05` in the given time zone, or an empty string. */
+export function formatTime(date: Date | null, timeZone = localTimeZone()): string {
   if (!date) return '';
-  const day = `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
-  return `${day} ${pad(date.getHours())}:${pad(date.getMinutes())}`;
+  let formatter = formatters.get(timeZone);
+  if (!formatter) {
+    // Swedish writes dates in this order.
+    formatter = new Intl.DateTimeFormat('sv-SE', {
+      timeZone,
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+      hour: '2-digit',
+      minute: '2-digit',
+    });
+    formatters.set(timeZone, formatter);
+  }
+  return formatter.format(date);
+}
+
+export function isTimeZone(name: string): boolean {
+  try {
+    Intl.DateTimeFormat('en', { timeZone: name });
+    return name !== '';
+  } catch {
+    return false;
+  }
 }
 
 /**
