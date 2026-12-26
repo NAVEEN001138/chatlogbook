@@ -1,0 +1,234 @@
+import assert from 'node:assert/strict';
+import { describe, it } from 'node:test';
+import { Lexer, type Token, type Tokens } from 'marked';
+import { DRAFT_FORMAT, type Draft, type DraftEntry } from '../src/draft/draft.js';
+import { textHash } from '../src/draft/merge.js';
+import { renderDocx } from '../src/render/docx.js';
+import { buildLog, SELF_REPORT } from '../src/render/log.js';
+import { renderMarkdown } from '../src/render/markdown.js';
+import { BUILTIN_TEMPLATES } from '../src/template/builtin.js';
+import type { Template } from '../src/template/template.js';
+import { readDocx } from './helpers/docx.js';
+
+const entry = (prompt: string, output: string, more: Partial<DraftEntry> = {}): DraftEntry => ({
+  id: `${prompt.slice(0, 5)}${output.length}${Math.random()}`,
+  date: '2026-11-02 10:00',
+  tool: 'Codex 1',
+  model: 'm',
+  include: true,
+  student: {},
+  prompt,
+  output,
+  record: {
+    chat: 'c1',
+    source: 'codex',
+    origin: '',
+    at: '',
+    textHash: textHash(prompt, output),
+    hidden: {},
+    omitted: {},
+  },
+  ...more,
+});
+
+const draftOf = (entries: DraftEntry[], more: Partial<Draft> = {}): Draft => ({
+  format: DRAFT_FORMAT,
+  help: [],
+  template: 'general',
+  about: {},
+  redaction: { on: true, ownWords: 0 },
+  searches: [],
+  chats: [
+    { id: 'c1', tool: 'Codex', status: 'included', prompts: entries.length, omitted: {} },
+    { id: 'c2', tool: 'Codex', status: 'left out', prompts: 0, omitted: { subagentChats: 9 } },
+    { id: 'c3', tool: 'Codex', status: 'copy', prompts: 0, omitted: {} },
+  ],
+  entries,
+  ...more,
+});
+
+const template = (name: string): Template => {
+  const found = BUILTIN_TEMPLATES.find((candidate) => candidate.name === name);
+  assert.ok(found);
+  return found;
+};
+const markdown = (draft: Draft, name = 'general'): string =>
+  renderMarkdown(buildLog(draft, template(name)));
+
+/** Text that tries to break out of whatever surrounds it. */
+const HOSTILE = [
+  '# Heading',
+  '| a | b |',
+  '| --- | --- |',
+  '```js',
+  'code',
+  '```',
+  '`````',
+  '</td></table><script>alert(1)</script><!--',
+  '[link](javascript:alert(1)) ![img](http://x/y.png)',
+  '- list',
+  '1. number',
+  '> quote',
+  'Title',
+  '=====',
+  '---',
+  '    indented',
+  '\\| back\\slash \\',
+  '&lt; &amp; $x$ ~~no~~ **bold** _it_ <b>',
+  '~~~',
+].join('\n');
+
+const walk = (tokens: Token[]): Token[] =>
+  tokens.flatMap((token) => {
+    const inner: Token[] = ('tokens' in token && token.tokens) || [];
+    if (token.type !== 'table') return [token, ...walk(inner)];
+    const { header, rows } = token as Tokens.Table;
+    const cells = [header, ...rows].flat();
+    return [token, ...walk(cells.flatMap((cell) => cell.tokens))];
+  });
+
+/** What a reader sees: text of all inline tokens, with line breaks and entities resolved. */
+const visible = (tokens: Token[]): string =>
+  tokens
+    .map((token) => {
+      if (token.type === 'br' || (token.type === 'html' && token.raw === '<br>')) return '\n';
+      const inner: Token[] = ('tokens' in token && token.tokens) || [];
+      if (inner.length > 0) return visible(inner);
+      return 'text' in token && typeof token.text === 'string' ? token.text : '';
+    })
+    .join('')
+    .replaceAll('\n\n', '\n')
+    .replaceAll('&nbsp;', ' ')
+    .replaceAll('&lt;', '<')
+    .replaceAll('&amp;', '&');
+
+describe('what every log says', () => {
+  it('contains the fixed sentence, the counts and the omissions', () => {
+    const shown = entry('q', 'a');
+    shown.record.omitted = { toolCalls: 3, attachments: 1 };
+    shown.record.hidden = { email: 2 };
+    const edited = entry('q2', 'a2', { output: 'changed by the student' });
+    const draft = draftOf([shown, entry('x', 'y', { include: false }), edited]);
+    const [chat] = draft.chats;
+    if (chat) chat.prompts = 5;
+    for (const { name } of BUILTIN_TEMPLATES) {
+      const log = markdown(draft, name);
+      for (const part of [
+        SELF_REPORT,
+        'Chats found: 3. Included: 1. Left out: 2 (1 copy of an included chat).',
+        // One switched off and two deleted from the file.
+        'Prompts in this log: 2. Left out by the student: 3.',
+        'tool calls and their results: 3',
+        'thinking (hidden reasoning) blocks: 0',
+        'abandoned branches (edited or regenerated messages): 0',
+        'attachments and images: 1',
+        'email: 2',
+        'edited after it was collected: 1',
+      ]) {
+        assert.ok(log.includes(part), `${name} misses: ${part}\n${log}`);
+      }
+      // Omissions of a chat that is not in the log say nothing about the log.
+      assert.ok(!log.includes('sub-agent'));
+    }
+    assert.equal(
+      SELF_REPORT,
+      'This is a self-report. It does not prove authorship or completeness.',
+    );
+  });
+
+  it('says what was searched, once for each tool', () => {
+    const search = { from: '', to: '', oneProject: false, damaged: 0, result: 'searched' as const };
+    const log = markdown(
+      draftOf([entry('q', 'a')], {
+        redaction: { on: false, ownWords: 0 },
+        searches: [
+          { ...search, source: 'a', tool: 'A', from: '2026-11-01', damaged: 2 },
+          { ...search, source: 'a', tool: 'A', oneProject: true },
+          { ...search, source: 'b', tool: 'B', result: 'not searched' },
+          { ...search, source: 'c', tool: 'C', result: 'nothing found' },
+        ],
+      }),
+    );
+    assert.match(log, /A: searched \(from 2026-11-01; all dates, one project folder\)\. 2 damaged/);
+    assert.match(log, /B: not searched\./);
+    assert.match(log, /C: no history found\./);
+    assert.match(log, /hiding of private text was switched off/);
+  });
+
+  it('marks what the student has not written', () => {
+    assert.equal(markdown(draftOf([entry('q', 'a')])).split('to complete').length - 1, 6);
+    assert.match(markdown(draftOf([])), /contains no prompts/);
+  });
+});
+
+describe('Markdown', () => {
+  it('shows hostile text unchanged and creates no markup from it', () => {
+    const student = { aim: HOSTILE, changes: HOSTILE, reflection: HOSTILE };
+    const draft = draftOf([entry(HOSTILE, HOSTILE, { student })], { about: { name: HOSTILE } });
+    for (const { name } of BUILTIN_TEMPLATES) {
+      const tokens = new Lexer().lex(markdown(draft, name));
+      const all = walk(tokens);
+      const headings = all.filter((token) => token.type === 'heading').map(({ raw }) => raw.trim());
+      assert.ok(
+        headings.every((heading) => !/Heading|Title|Label/.test(heading)),
+        headings.join('\n'),
+      );
+      // A bare web address may become clickable. It must still show where it goes.
+      const links = all.filter((token) => token.type === 'link') as Tokens.Link[];
+      assert.ok(links.every(({ text, href }) => text === href));
+      for (const type of ['image', 'blockquote', 'del', 'hr']) {
+        assert.equal(all.filter((token) => token.type === type).length, 0, `${name}: ${type}`);
+      }
+      const html = all.filter((token) => token.type === 'html').map(({ raw }) => raw.trim());
+      assert.ok(
+        html.every((raw) => raw === '<br>'),
+        html.join('\n'),
+      );
+
+      const messages = all
+        .filter((token) => token.type === 'code')
+        .map((token) => (token as Tokens.Code).text);
+      assert.deepEqual(messages, [HOSTILE, HOSTILE], name);
+      const [about] = all.filter((token) => token.type === 'table') as Tokens.Table[];
+      assert.equal(visible(about?.rows[0]?.[1]?.tokens ?? []), HOSTILE, name);
+    }
+  });
+
+  it('keeps short messages in the table and moves long ones to the end in full', () => {
+    const long = 'A long answer. '.repeat(200).trim();
+    const log = markdown(draftOf([entry('short | one', long)]), 'utrecht-style');
+    const tokens = new Lexer().lex(log);
+    const table = tokens.filter((token) => token.type === 'table').at(-1) as Tokens.Table;
+    assert.equal(table.rows[0]?.length, 6);
+    assert.equal(visible(table.rows[0][3]?.tokens ?? []), 'short | one');
+    assert.equal(
+      visible(table.rows[0][4]?.tokens ?? []),
+      'See "Output, prompt 1" under "Full texts"',
+    );
+    const code = tokens.find((token) => token.type === 'code');
+    assert.equal((code as Tokens.Code).text, long);
+  });
+});
+
+describe('Word', () => {
+  it('is a valid file that holds every character of very long messages', async () => {
+    const long = Array.from({ length: 5000 }, (_, i) => `line ${i} <&> "x" 漢字 🎓`).join('\n');
+    const oneLine = 'x'.repeat(300_000);
+    for (const name of ['general', 'utrecht-style']) {
+      const log = buildLog(draftOf([entry(long, oneLine)]), template(name));
+      const { paragraphs, landscape } = await readDocx(await renderDocx(log));
+      const text = paragraphs.join('\n');
+      assert.ok(text.includes(long), name);
+      assert.ok(paragraphs.includes(oneLine), name);
+      assert.ok(text.includes(SELF_REPORT), name);
+      assert.equal(landscape, name === 'utrecht-style');
+    }
+  });
+
+  it('replaces characters that XML cannot hold with a visible sign', async () => {
+    const draft = draftOf([entry('a\u0000b\u001Bc\uD800d\uFFFFe', HOSTILE)]);
+    const { paragraphs } = await readDocx(await renderDocx(buildLog(draft, template('general'))));
+    assert.ok(paragraphs.includes('a\uFFFDb\uFFFDc\uFFFDd\uFFFDe'));
+    assert.ok(paragraphs.join('\n').includes(HOSTILE));
+  });
+});
