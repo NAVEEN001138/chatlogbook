@@ -3,6 +3,10 @@ export const HIDDEN_KINDS = [
   'private key',
   'key',
   'password',
+  'one-time code',
+  'card number',
+  'bank account',
+  'ID number',
   'email',
   'phone number',
   'home folder',
@@ -24,3 +28,13 @@ export interface Rule {
   /** A last check that a pattern cannot express. `before` is the text just before the match. */
   accept?: (match: RegExpExecArray, before: string) => boolean;
 }
+
+/** A part of a text to hide. */
+export interface Span {
+  start: number;
+  end: number;
+  kind: HiddenKind;
+}
+
+/** For what a pattern cannot express. Returns the parts in order, without overlaps. */
+export type Scanner = (text: string) => Iterable<Span>;

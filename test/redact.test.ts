@@ -21,6 +21,7 @@ describe('hides secrets', () => {
     Slack: fake('xox' + 'b-', 30),
     Stripe: fake('sk' + '_live_', 24),
     'Hugging Face': fake('hf' + '_', 34),
+    'Discord bot': ['MT' + fake('', 24), 'Gh1jK2', fake('', 38)].join('.'),
     JWT: ['eyJ' + 'hbGciOiJI', 'eyJ' + 'zdWIiOiIx', 'SflKxwRJSMeKKF2QT4'].join('.'),
   };
   for (const [name, key] of Object.entries(keys)) {
@@ -35,7 +36,7 @@ describe('hides secrets', () => {
     ['{"api_key": "abcd1234efgh"}', '{"api_key": "[hidden: key]"}'],
     ["password = 'correcthorse'", "password = '[hidden: password]'"],
     ['client_secret: abc123def', 'client_secret: [hidden: key]'],
-    ['my password is Hunter2x.', 'my password is [hidden: password]'],
+    ['my password is Hunter2x.', 'my password is [hidden: password].'],
     ['postgres://admin:s3cret@db.host/x', 'postgres://admin:[hidden: password]@db.host/x'],
     ['redis://:s3cret@cache/0', 'redis://:[hidden: password]@cache/0'],
     ['curl -u sam:s3cret http://x', 'curl -u sam:[hidden: password] http://x'],
@@ -153,11 +154,45 @@ it('stays fast on long and hostile text', () => {
     'password is ' + 'x'.repeat(200_000),
     '-----BEGIN ' + 'PRIVATE KEY-----' + 'A'.repeat(200_000),
     'http://a:'.repeat(20_000),
+    'password '.repeat(25_000),
+    'password is '.repeat(18_000),
+    'password for a '.repeat(14_000),
+    'password="'.repeat(20_000),
+    'password=' + '\\'.repeat(200_000),
+    'password=\\\\\\"' + '\\'.repeat(200_000),
+    '"password":'.repeat(18_000),
+    'dbPassword'.repeat(20_000),
+    'PASSWORD_'.repeat(22_000),
+    'password=' + ','.repeat(200_000),
+    'password=(' + '('.repeat(200_000),
+    `password="${' "'.repeat(100_000)}`,
+    '('.repeat(200_000) + 'password=x',
+    'A=1 '.repeat(50_000) + 'PASSWORD=x',
+    'cookie: '.repeat(25_000),
+    'cookie: ' + 'a=b;'.repeat(50_000),
+    'cookie: ' + 'a'.repeat(200_000),
+    'mysql '.repeat(33_000),
+    'mysql -p'.repeat(25_000),
+    'login a '.repeat(25_000),
+    'login password '.repeat(13_000),
+    'echo a'.repeat(33_000),
+    '.login("a", '.repeat(16_000),
+    'getConnection('.repeat(14_000),
+    '4111 '.repeat(40_000),
+    '2345 6789 '.repeat(20_000),
+    'NL91 ABNA '.repeat(20_000),
+    '1'.repeat(200_000),
+    'otp '.repeat(50_000),
+    'verification code '.repeat(11_000),
+    'call 1 '.repeat(28_000),
+    '+1 '.repeat(66_000),
+    ' '.repeat(200_000),
+    '\\"'.repeat(100_000),
   ];
   for (const text of hostile) {
     const start = performance.now();
     redact(text);
     const elapsed = performance.now() - start;
-    assert.ok(elapsed < 3000, `${text.slice(0, 20)} took ${Math.round(elapsed)} ms`);
+    assert.ok(elapsed < 1500, `${text.slice(0, 30)} took ${Math.round(elapsed)} ms`);
   }
 });

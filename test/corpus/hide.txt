@@ -1,0 +1,360 @@
+# One case per line. ⟦kind|secret⟧ marks what must be hidden; everything else must stay.
+# ⏎ stands for a line break. All values are invented.
+
+## .env and shell
+DB_PASSWORD=⟦password|12345678⟧
+DB_PASSWORD=⟦password|password⟧
+db_password=⟦password|letmein⟧
+export DB_PASSWORD=⟦password|sunshine⟧
+export MYSQL_PWD=⟦password|root⟧
+PGPASSWORD=⟦password|postgres⟧ psql -h localhost -U sam
+MYSQL_ROOT_PASSWORD="⟦password|my secret pass⟧"
+SMTP_PASS='⟦password|abcd efgh ijkl mnop⟧'
+MAIL_PASSWORD=⟦password|p&ss(w0rd)!⟧
+REDIS_PASSWORD=⟦password|foobared⟧ # change later
+DB_USER=sam DB_PASSWORD=⟦password|letmein⟧ npm start
+$ export ADMIN_PASSWORD=⟦password|changeme⟧
+set DB_PASSWORD=⟦password|hunter2⟧
+$env:DB_PASSWORD = "⟦password|hunter two⟧"
+ENV POSTGRES_PASSWORD=⟦password|example⟧
+docker run -e POSTGRES_PASSWORD=⟦password|mysecret⟧ -p 5432:5432 postgres
+docker run --env MYSQL_ROOT_PASSWORD=⟦password|toor⟧ mysql:8
+HOST=db⏎DB_PASS=⟦password|letmein⟧⏎PORT=5432
+API_KEY=⟦key|abc123def456⟧
+STRIPE_SECRET=⟦key|a8f5f167f44f4964⟧
+JWT_SECRET=⟦key|superSecretValue⟧
+SECRET_KEY='⟦key|django-insecure-4k!x9⟧'
+export AWS_SECRET_ACCESS_KEY=⟦key|wJalrXUtnFEMIK7MDENGbPxRfiCY⟧
+MAPS_KEY=⟦key|q8Zk2LmN⟧
+mysql -u root -p⟦password|S3cretPw⟧ db
+mysqldump -h db.host -u root -p⟦password|letmein⟧ shop > shop.sql
+mysqladmin -uroot -p'⟦password|S3cret⟧' status
+mysql --user=root --password=⟦password|sunshine⟧ shop
+myapp login --username sam --password ⟦password|sunshine⟧
+myapp --db-password=⟦password|12345678⟧ --port 80
+wget --user sam --password '⟦password|hun ter2⟧' https://site.org/file
+sshpass -p ⟦password|hunter2⟧ ssh sam@server
+sshpass -p '⟦password|hunter2⟧' scp a.txt server:
+docker login -u sam -p ⟦password|Winter42⟧ registry.site.org
+redis-cli -h cache -a ⟦password|foobared⟧ ping
+echo "root:⟦password|toor⟧" | chpasswd
+echo ⟦password|hunter2⟧ | sudo -S apt update
+curl -u sam:⟦password|s3cret⟧ https://api.site.org
+curl -H "X-Api-Key: ⟦key|9f8e7d6c5b4a⟧" https://api.site.org
+curl -H "Authorization: Basic ⟦key|c2FtOmh1bnRlcjI=⟧" https://api.site.org
+curl "https://api.site.org/v1?token=⟦key|abc123xyz⟧&page=2"
+curl "https://site.org/login?user=sam&password=⟦password|sunshine⟧&next=home"
+curl -d "username=sam&password=⟦password|letmein⟧" https://site.org/login
+machine git.site.org login sam password ⟦password|sunshine⟧
+requirepass ⟦password|foobared⟧
+passwd='⟦password|root⟧'
+PASS=⟦password|letmein⟧
+
+## Python
+password = "⟦password|root⟧"
+password = '⟦password|correct horse battery⟧'
+password: str = "⟦password|sunshine⟧"
+    self.password = "⟦password|abc⟧"
+    'PASSWORD': '⟦password|letmein⟧',
+app.config["SECRET_KEY"] = "⟦key|changeme⟧"
+app.config['MYSQL_PASSWORD'] = '⟦password|root⟧'
+conn = psycopg2.connect(host="localhost", user="sam", password="⟦password|sunshine⟧")
+db = mysql.connector.connect(user='root', passwd='⟦password|1234⟧', database='shop')
+    password="⟦password|secret⟧",
+if password == "⟦password|sunshine⟧":
+if password != '⟦password|letmein⟧':
+requests.get(url, auth=("sam", "⟦password|sunshine⟧"))
+requests.get(url, auth=HTTPBasicAuth("sam", "⟦password|sunshine⟧"))
+server.login("sam", "⟦password|sunshine⟧")
+os.environ["DB_PASSWORD"] = "⟦password|sunshine⟧"
+api_key = "⟦key|1a2b3c4d5e6f⟧"
+TOKEN = '⟦key|a1b2c3d4e5f6⟧'
+headers = {"Authorization": "Bearer ⟦key|a1b2c3d4e5f6g7h8i9⟧"}
+create_user("sam", password="⟦password|x9!⟧")
+engine = create_engine("mysql+pymysql://root:⟦password|toor⟧@localhost/shop")
+client = MongoClient("mongodb://sam:⟦password|sunshine⟧@localhost:27017/")
+
+## JavaScript and TypeScript
+const password = "⟦password|sunshine⟧";
+const password: string = '⟦password|sunshine⟧';
+let dbPassword = `⟦password|letmein⟧`;
+var pw = '⟦password|1234⟧';
+const config = { user: 'sam', password: '⟦password|sunshine⟧' };
+const config = { user: "sam", password: "⟦password|a b c⟧", port: 3306 };
+  password: '⟦password|sunshine⟧',
+  "password": "⟦password|sunshine⟧",
+if (password === '⟦password|sunshine⟧') {
+mongoose.connect('mongodb+srv://sam:⟦password|Sunshine1⟧@cluster0.ab1cd.mongodb.net/shop');
+const apiKey = '⟦key|1a2b3c4d5e6f⟧';
+const accessToken = "⟦key|1a2b3c4d5e6f⟧";
+const clientSecret = "⟦key|q8zk2lmn9x⟧";
+await page.fill('#password', '⟦password|Sunshine1⟧');
+cy.get('x').type('sam'); form.append("password", "⟦password|sunshine⟧");
+process.env.DB_PASSWORD = '⟦password|sunshine⟧';
+const secret = process.env.JWT_SECRET || '⟦key|a1b2c3d4e5⟧';
+<input type="password" name="password" value="⟦password|sunshine⟧">
+fetch(url, { headers: { 'x-api-key': '⟦key|9f8e7d6c5b4a⟧' } });
+
+## Java, C# and others
+String password = "⟦password|sunshine⟧";
+private static final String DB_PASSWORD = "⟦password|root⟧";
+Connection c = DriverManager.getConnection(url, "root", "⟦password|toor⟧");
+props.setProperty("password", "⟦password|sunshine⟧");
+props.put("password", "⟦password|sunshine⟧");
+if (password.equals("⟦password|sunshine⟧")) {
+user.setPassword("⟦password|Sunshine1⟧");
+"Server=db;Database=shop;User Id=sa;Password=⟦password|sunshine⟧;"
+"Server=db;User Id=sa;Password=⟦password|Sun;shine1⟧;Encrypt=true"
+"Server=db;Uid=sa;Pwd=⟦password|sunshine⟧;Encrypt=true"
+spring.datasource.password=⟦password|root⟧
+spring.datasource.password = ⟦password|sunshine⟧
+val password: String = "⟦password|sunshine⟧"
+password := "⟦password|sunshine⟧"
+$password = "⟦password|sunshine⟧";
+'password' => '⟦password|sunshine⟧',
+define('DB_PASSWORD', '⟦password|sunshine⟧');
+<password>⟦password|sunshine⟧</password>
+<add key="Password" value="⟦password|sunshine⟧"/>
+char *password = "⟦password|sunshine⟧";
+const char* password = "⟦password|homewifi99⟧";
+#define WIFI_PASSWORD "⟦password|homewifi⟧"
+CREATE USER 'sam'@'localhost' IDENTIFIED BY '⟦password|sunshine⟧';
+ALTER USER 'root'@'localhost' IDENTIFIED WITH mysql_native_password BY '⟦password|sunshine⟧';
+CREATE ROLE sam WITH LOGIN PASSWORD '⟦password|sunshine⟧';
+
+## YAML and configuration
+password: ⟦password|sunshine⟧
+  password: ⟦password|12345678⟧
+  password: "⟦password|sunshine⟧"
+    MYSQL_ROOT_PASSWORD: ⟦password|root⟧
+    POSTGRES_PASSWORD: ⟦password|example⟧
+    - POSTGRES_PASSWORD=⟦password|example⟧
+  password: ⟦password|letmein⟧ # local only
+db:⏎  user: sam⏎  password: ⟦password|sunshine⟧⏎  port: 5432
+client_secret: ⟦key|abc123def⟧
+api_key: ⟦key|9f8e7d6c5b4a⟧
+password = ⟦password|sunshine⟧
+wpa_passphrase=⟦password|homewifi⟧
+[client]⏎user = root⏎password = ⟦password|toor⟧
+
+## JSON, also inside JSON
+"password":"⟦password|abc 123 def⟧"
+{"username":"sam","password":"⟦password|sunshine⟧"}
+{"password": "⟦password|12345678⟧"}
+{"password": "⟦password|p\"q\"r⟧", "port": 1}
+{"password": "⟦password|ends with \\⟧", "port": 1}
+\"password\":\"⟦password|hunter22x⟧\"
+{\"username\":\"sam\",\"password\":\"⟦password|sunshine⟧\",\"port\":1}
+"{\\\"password\\\":\\\"⟦password|sunshine⟧\\\",\\\"port\\\":1}"
+"command": "export DB_PASSWORD=⟦password|sunshine⟧\nnpm start"
+"command": "cd app\nDB_PASSWORD=⟦password|sunshine⟧ npm start"
+"command": "mysql -u root -p⟦password|S3cretPw⟧ shop"
+{\"api_key\": \"⟦key|9f8e7d6c5b4a⟧\"}
+{"token": "⟦key|a1b2c3d4e5f6⟧", "type": "bearer"}
+{"apiKey":"⟦key|9f8e7d6c5b4a⟧","model":"m"}
+
+## Sentences
+Password: ⟦password|sunshine⟧
+**Password:** ⟦password|sunshine⟧
+pw: ⟦password|Hunter22!⟧
+pw: ⟦password|sunshine⟧
+username: sam password: ⟦password|sunshine⟧ host: db
+username: sam, password: ⟦password|sunshine⟧, host: db
+my wifi password is ⟦password|sunshine⟧
+My password is ⟦password|sunshine⟧, can you log in?
+my password is ⟦password|sunshine⟧ and my user is sam
+the password is ⟦password|sunshine⟧.
+The password for the database is ⟦password|sunshine⟧
+the password of my router is ⟦password|homewifi⟧
+the password was ⟦password|Hunter2x⟧ before
+my password is "⟦password|two words⟧"
+my password is '⟦password|sunshine⟧'
+I use the password "⟦password|Hunter2x⟧" for this
+I changed the password to ⟦password|Hunter2x⟧
+password ⟦password|hunter2x⟧ does not work
+the passcode is ⟦password|4821⟧
+my pin is ⟦password|4821⟧
+PIN: ⟦password|4821⟧
+my api key is ⟦key|9f8e7d6c5b4a⟧
+API key: ⟦key|9f8e7d6c5b4a⟧
+the token is ⟦key|a1b2c3d4e5f6⟧
+mijn wachtwoord is ⟦password|zonnetje⟧
+"I can't log in, password: '⟦password|sunshine⟧'"
+
+## Codes and cookies
+my otp is ⟦one-time code|482913⟧
+OTP: ⟦one-time code|482913⟧
+otp = "⟦one-time code|482913⟧"
+your verification code is ⟦one-time code|482 913⟧
+⟦one-time code|482913⟧ is your verification code
+the 2FA code: ⟦one-time code|482913⟧
+Cookie: sessionid=⟦key|0f1e2d3c4b5a69788796a5b4c3d2e1f0⟧
+Cookie: theme=dark; sessionid=⟦key|0f1e2d3c4b5a69788796a5b4c3d2e1f0⟧; lang=en
+Set-Cookie: sid=⟦key|s%3Aj8Kq2m1x9⟧; Path=/; HttpOnly; Max-Age=86400000
+-H 'cookie: _ga=⟦key|GA1.1.123456789.1766800000⟧; auth=⟦key|a1b2c3d4e5f6⟧'
+"Cookie": "PHPSESSID=⟦key|q8zk2lmn9xq8zk2lmn9x⟧"
+JSESSIONID=⟦key|0F1E2D3C4B5A69788796A5B4C3D2E1F0⟧
+
+## Numbers of people
+ring ⟦phone number|020 7946 0958⟧ after six
+ring me on ⟦phone number|020 7946 0958⟧
+call ⟦phone number|9876543210⟧
+phone = "⟦phone number|9876543210⟧"
+phone: ⟦phone number|9876543210⟧
+"mobile": "⟦phone number|9876543210⟧"
+mobile=⟦phone number|+919876543210⟧
+tel:⟦phone number|+31612345678⟧
+"⟦phone number|+31612345678⟧"
+my number is ⟦phone number|+44 20 7946 0958⟧
+card ⟦card number|4111 1111 1111 1111⟧
+card ⟦card number|4111111111111111⟧ exp 12/29 cvv ⟦card number|123⟧
+card_number = "⟦card number|5555-5555-5555-4444⟧"
+amex ⟦card number|3782 822463 10005⟧
+my aadhaar is ⟦ID number|234567890124⟧
+Aadhaar number: ⟦ID number|2345 6789 0124⟧
+⟦ID number|2345 6789 0124⟧ is mine
+SSN: ⟦ID number|078-05-1120⟧
+my bsn is ⟦ID number|111222333⟧
+PAN: ⟦ID number|ABCDE1234F⟧
+pay to ⟦bank account|NL91 ABNA 0417 1643 00⟧ please
+iban=⟦bank account|DE89370400440532013000⟧
+
+## More code, written after the rules
+db_config = {"host": "localhost", "user": "root", "password": "⟦password|zebra⟧", "database": "shop"}
+cursor.execute("CREATE USER sam WITH PASSWORD '⟦password|zebra⟧'")
+app.secret_key = "⟦key|dev-only-key⟧"
+app.secret_key = b'⟦key|_5#y2L"F4Q8z⟧'
+SECRET_KEY = os.getenv("SECRET_KEY", "⟦key|fallback-9x2k⟧")
+DB_PASS = os.environ.get('DB_PASS', '⟦password|zebra⟧')
+DATABASES = {'default': {'USER': 'sam', 'PASSWORD': '⟦password|zebra⟧', 'HOST': ''}}
+st.text_input("Password", value="⟦password|zebra⟧")
+ftp = FTP("ftp.site.org", user="sam", passwd="⟦password|zebra⟧")
+ssh.connect(host, username="pi", password="⟦password|raspberry⟧")
+assert login("sam", password="⟦password|zebra⟧")
+PASSWORD = "⟦password|zebra⟧"  # noqa
+psw = '⟦password|zebra⟧'
+userPassword = '⟦password|zebra⟧'
+root_password: "⟦password|zebra⟧"
+new User({ email: 'sam', password: '⟦password|zebra⟧' })
+axios.post('/login', { email, password: '⟦password|zebra⟧' });
+expect(login('sam', 'x')).rejects; const pass = "⟦password|zebra 9⟧";
+password: process.env.DB_PASSWORD || '⟦password|zebra⟧',
+password: process.env.DB_PASSWORD ?? "⟦password|zebra⟧",
+const pool = mysql.createPool({host:'db',user:'root',password:'⟦password|zebra⟧',database:'shop'});
+const TOKEN = '⟦key|q8zk2lmn9xq8⟧';
+export const API_KEY = "⟦key|q8zk2lmn9xq8⟧";
+<Form initialValues={{ password: '⟦password|zebra⟧' }}>
+<property name="password" value="⟦password|zebra⟧"/>
+<property name="hibernate.connection.password">⟦password|zebra⟧</property>
+<PASSWORD>⟦password|zebra⟧</PASSWORD>
+datasource.setPassword("⟦password|zebra1⟧");
+.withPassword("⟦password|zebra1⟧")
+.password("⟦password|zebra1⟧")
+new PasswordAuthentication("sam", "⟦password|zebra⟧".toCharArray());
+var password = @"⟦password|zebra⟧";
+string password = "⟦password|zebra⟧";
+let password = String::from("⟦password|zebra⟧");
+password = '''⟦password|zebra⟧'''
+password => "⟦password|zebra⟧"
+:password => "⟦password|zebra⟧"
+password: "⟦password|zebra⟧", username: "sam"
+${DB_PASSWORD:-⟦password|zebra⟧}
+password: ${DB_PASSWORD:⟦password|zebra⟧}
+spring.datasource.password=${DB_PASSWORD:⟦password|zebra⟧}
+jdbc:mysql://localhost/shop?user=root&password=⟦password|zebra⟧
+psql "host=db user=sam password=⟦password|zebra⟧ dbname=shop"
+psql "postgresql://sam:⟦password|zebra⟧@db/shop"
+kubectl create secret generic db --from-literal=password=⟦password|zebra⟧
+ansible_password=⟦password|zebra⟧
+ansible-playbook -e "db_password=⟦password|zebra⟧" site.yml
+net use Z: \\server\share /user:sam ⟦password|Zebra99⟧
+mysql -uroot -p⟦password|zebra⟧ -e "show tables"
+export PASSWORD='⟦password|zebra⟧'; ./run.sh
+DB_PASSWORD=⟦password|zebra⟧;DB_HOST=x
+DB_PASSWORD: ⟦password|zebra⟧
+"env": {"DB_PASSWORD": "⟦password|zebra⟧"}
+"DB_PASSWORD=⟦password|zebra⟧",
+'{"email":"sam","password":"⟦password|zebra⟧"}'
+{"cmd":"curl -d '{\"password\":\"⟦password|zebra⟧\"}' x"}
+{"password":"⟦password|密码123⟧"}
+{"Password":"⟦password|zebra⟧"}
+{"passphrase": "⟦password|four words go here⟧"}
+{"client_secret":"⟦key|q8zk2lmn9xq8⟧","client_id":"abc"}
+{"private_key_id": "x", "secret": "⟦key|q8zk2lmn9xq8⟧"}
+{"access_token":"⟦key|q8zk2lmn9xq8⟧","expires_in":3600}
+[wifi]⏎ssid=home⏎password=⟦password|zebra⟧
+network={⏎  ssid="home"⏎  psk="x"⏎  password="⟦password|zebra⟧"⏎}
+| Password | ⟦password|zebra⟧ |
+- password: `⟦password|zebra⟧`
+Password - ⟦password|zebra99⟧
+user/pass: sam/⟦password|zebra⟧
+login: sam⏎password: ⟦password|zebra⟧
+login: sam⏎pass: ⟦password|zebra9⟧
+Username: sam | Password: ⟦password|zebra⟧
+here is my password: ⟦password|zebra⟧
+password=⟦password|zebra⟧
+the admin password is ⟦password|zebra⟧ btw
+my email password is ⟦password|zebra⟧, please keep it private
+password is ⟦password|zebra⟧
+PASSWORD IS ⟦password|ZEBRA⟧
+my pass is ⟦password|zebra9⟧
+the pw is ⟦password|zebra⟧
+Use password ⟦password|Zebra_99⟧ to sign in
+the new password is: ⟦password|zebra⟧
+my wifi password: ⟦password|zebra⟧
+the api key is ⟦key|q8zk2lmn9xq8⟧, it does not work
+my OpenAI key is ⟦key|q8zk2lmn9xq8⟧
+OTP is ⟦one-time code|4829⟧
+Your OTP: ⟦one-time code|482913⟧. Do not share it.
+Use ⟦one-time code|482913⟧ as your verification code
+G-⟦one-time code|482913⟧ is your Google verification code
+my mobile is ⟦phone number|07700 900123⟧
+text me at ⟦phone number|07700900123⟧
+phone ⟦phone number|(020) 7946 0958⟧
+dial ⟦phone number|0800 1234 567⟧
+WhatsApp: ⟦phone number|+91 98765 43210⟧
+my visa is ⟦card number|4242424242424242⟧, exp 04/28
+UPI pin ⟦password|4821⟧
+
+## A third batch
+conn = pymysql.connect(host='localhost', user='root', password='⟦password|mango⟧', db='shop', port=3306)
+login_data = {"user": "sam", "pass": "⟦password|mango⟧"}
+self.db_pass = '⟦password|mango⟧'
+admin_password = '⟦password|mango juice 7⟧'
+hashlib.sha256("salt" + "x"); password = "⟦password|mango⟧"
+os.environ.setdefault("DB_PASSWORD", "⟦password|mango⟧")
+parser.add_argument("--password", default="⟦password|mango⟧")
+const dbPass = '⟦password|mango⟧'
+sequelize = new Sequelize('shop', 'sam', '⟦password|Mango77⟧', { dialect: 'mysql' });
+if (user === 'sam' && pass === '⟦password|mango⟧') {
+if (username == "admin" && password == "⟦password|admin⟧") {
+if username == "admin" and password == "⟦password|1234⟧":
+password.value = "⟦password|mango⟧";
+document.getElementById('password').value = '⟦password|mango⟧';
+await user.type(screen.getByLabelText('Password'), '⟦password|Mango77⟧');
+MYSQL_PASSWORD: "⟦password|mango⟧"
+      - MYSQL_ROOT_PASSWORD=⟦password|mango⟧
+  POSTGRES_PASSWORD: '⟦password|mango⟧'
+stringData:⏎  password: ⟦password|mango⟧
+DATABASE_URL=postgres://sam:⟦password|mango⟧@db:5432/shop
+AMQP_URL=amqp://guest:⟦password|guest⟧@mq/
+export GITHUB_TOKEN=⟦key|q1w2e3r4t5y6⟧
+git clone https://sam:⟦password|m4ngo8⟧@git.site.org/a.git
+echo "DB_PASSWORD=⟦password|mango⟧" >> .env
+heroku config:set DB_PASSWORD=⟦password|mango⟧
+PASSWORD=⟦password|mango⟧ python app.py
+{"level":"debug","msg":"login","password":"⟦password|mango⟧"}
+{\"env\":\"DB_PASSWORD=⟦password|mango⟧\"}
+"args": ["--password", "⟦password|mango⟧"]
+"args": ["--password=⟦password|mango⟧"]
+Login: sam / Password: ⟦password|mango⟧
+Password: ⟦password|mango⟧ (do not tell anyone)
+the router password is ⟦password|mango!⟧
+its password is ⟦password|mango⟧ i think
+"password is ⟦password|mango⟧"
+The root password is `⟦password|mango⟧`.
+I set the password to "⟦password|mango⟧"
+password: ⟦password|mango-tree⟧
+the secret key is ⟦key|m4ngo8juice⟧
+bearer token: ⟦key|m4ngo8juice⟧
+my code is ⟦one-time code|482913⟧, it expired

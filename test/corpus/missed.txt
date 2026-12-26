@@ -1,0 +1,30 @@
+# Known gaps: private text that is NOT hidden. A pattern cannot know what these words mean.
+# One case per line. When a change starts to hide one of them, move the line to hide.txt.
+
+## Several plain words without quotes
+wifi: home, password: zebra crossing
+my password is correct horse battery staple
+
+## Plain words that also describe a password
+my password is secret
+my password is long
+the password is freezing
+the password is wonderful
+
+## Plain words that look like a variable
+password = userInput
+authenticate(username=sam, password=zebra)
+
+## No name next to it
+log in with sam and then zebra
+sam:zebra
+the usual one, zebra, still works
+password:⏎zebra
+
+conn = sqlite.connect(path, key="m4ngo8juice")
+
+## Names, addresses and other facts
+My name is Sam Doe and I live at 12 Rose Lane.
+Mail my teacher, Kim Lee.
+my student number is 1234567
+born on 2004-05-06

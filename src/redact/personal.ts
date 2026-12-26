@@ -9,7 +9,7 @@ const NOT_AN_EMAIL =
   /^(?:(?:no-?reply|git|this|return|super|break|continue)@|[^@]+@(?:[a-z0-9-]+\.)*(?:example\.[a-z]+|test|invalid|localhost)$|[^@]+@[0-9]+x\.[a-z]+$)/i;
 
 const PHONE_WORD =
-  /(?:phone|mobile|\bmob|\bcell|\bcall|\btel|whats ?app|contact|\bsms|text me|reach me|\bnumber)\W{0,3}(?:\w+\W{1,3}){0,3}$/i;
+  /(?:phone|mobile|\bmob|\bcell|(?<!\b(?:the|a|an|api|function|method|this|each|every|per|first|last|next|system|recursive) )\bcall\b|\btel|whats ?app|contact|\bsms|\bring|\bdial|landline|\bfax|text me|reach me|\b(?:my|his|her|your|their|our|contact|emergency|home|work)[ _]number)\W{0,6}(?:\w+\W{1,3}){0,3}$/i;
 
 const PERSONAL_RULES: Rule[] = [
   {
@@ -23,8 +23,10 @@ const PERSONAL_RULES: Rule[] = [
     // +31 6 12345678, +1 (555) 010-9999, +919876543210
     kind: 'phone number',
     regex:
-      /(?<![\w+/.:=#$-])\+[1-9][0-9]{0,2}[ .-]?(?:\([0-9]{1,4}\)[ .-]?)?[0-9]{1,12}(?:[ .-][0-9]{2,8}){0,4}(?![\w/:-])/g,
-    accept: (match) => {
+      /(?<![\w+/.#$-])\+[1-9][0-9]{0,2}[ .-]?(?:\([0-9]{1,4}\)[ .-]?)?[0-9]{1,12}(?:[ .-][0-9]{2,8}){0,4}(?![\w/:-])/g,
+    accept: (match, before) => {
+      // "y = +1 234 567 890" is arithmetic unless the name says otherwise.
+      if (/(?:[=*/^<>]\s*|:|\w\()$/.test(before) && !PHONE_WORD.test(before)) return false;
       const digits = digitsIn(match[0]);
       return digits >= 9 && digits <= 15 && !/^\+\d{4}-\d{2}-\d{2}/.test(match[0]);
     },
@@ -39,7 +41,8 @@ const PERSONAL_RULES: Rule[] = [
     // Ten or eleven digits in a row are usually an id. They count as a phone number only after
     // a word such as "call" or "mobile".
     kind: 'phone number',
-    regex: /(?<![\w+/.:=#$-])0?[1-9](?:[ -]?[0-9]){8,10}(?![\w/:%-])/g,
+    regex:
+      /(?<![\w+/.#$-])(?:\(0[0-9]{1,4}\)[ -]?[1-9](?:[ -]?[0-9]){5,9}|0?[1-9](?:[ -]?[0-9]){8,10})(?![\w/:%-])/g,
     accept: (_match, before) => PHONE_WORD.test(before),
   },
 ];

@@ -1,0 +1,553 @@
+# One case per line. None of these may be changed. ⏎ stands for a line break.
+
+## Python
+password: str
+password: str,
+    password: str = None
+password = input("Password: ")
+password = getpass("Password: ")
+password = getpass.getpass("Enter password: ")
+if password == stored_password:
+if password != confirm_password:
+if password == "":
+if password is None:
+if not password:
+password = None
+password = ""
+password_hash = generate_password_hash(password)
+password_hash = hashlib.sha256(password.encode()).hexdigest()
+hashed_password = bcrypt.hashpw(password.encode(), bcrypt.gensalt())
+def login(username, password):
+def login(username: str, password: str) -> bool:
+def check_password(self, password):
+return check_password_hash(self.password_hash, password)
+user = User(username=username, password=password)
+user = User(username=username, password=hashed)
+user = authenticate(request, username=username, password=raw)
+    password=password,
+    password=form.password.data,
+password = os.environ["DB_PASSWORD"]
+password = os.environ.get("DB_PASSWORD")
+password = os.getenv("DB_PASSWORD", "")
+password = request.form["password"]
+password = data.get("password")
+password = args.password
+password = config.db.password
+password = stored_password
+password = user_input
+print("Password: ", password)
+print("Password is too short")
+print(f"Password: {password}")
+print("Wrong password: %s" % password)
+PASSWORD_MIN_LENGTH = 12
+MIN_PASSWORD_LENGTH = 8
+max_password_length = 128
+password_field = "password"
+password = models.CharField(max_length=128)
+password = serializers.CharField(write_only=True)
+password = PasswordField("Password", validators=[DataRequired()])
+raise ValueError("Password must have 8 characters")
+fields = ["username", "password", "email"]
+fields = ("username", "password", "email")
+AUTH_PASSWORD_VALIDATORS = [
+    'django.contrib.auth.hashers.Argon2PasswordHasher',
+token = secrets.token_hex(16)
+token = tokenizer.next_token()
+token = tokens[0]
+tokens = tokenizer.encode("hello world")
+tokenizer.pad_token = "<|endoftext|>"
+max_tokens=4096, token_type: "access_token_v2"
+num_tokens = 128000
+total_tokens: 15342
+"input_tokens": 1024, "output_tokens": 2048
+key = "name"
+sorted(items, key=lambda item: item.price)
+for key, value in data.items():
+    pass
+pass = 0
+passed = 12
+bypass = True
+compass = "north-east"
+passenger = "Rose Dawson"
+api_key = os.environ["API_KEY"]
+api_key = settings.API_KEY
+secret = secrets.token_urlsafe(32)
+user_id = 9876543210
+order_id = 4111111111111112
+pin = 13
+LED_PIN = 13
+const int buttonPin = 7;
+def f(x): return x + 1
+f(x) = +1 234 567 890
+x = 1234 5678 9012
+
+## JavaScript and TypeScript
+password: string;
+password?: string;
+password: string | undefined;
+interface User { name: string; password: string; }
+const { username, password } = req.body;
+const password = req.body.password;
+const password = document.getElementById("password").value;
+const password = passwordInput.value;
+const [password, setPassword] = useState("");
+setPassword(e.target.value)
+setPassword('')
+<input type="password" name="password">
+<input type="password" name="password" placeholder="Password" required />
+<input type="password" value={password} onChange={onChange} />
+<label for="password">Password</label>
+if (password === user.password2) return;
+if (password !== confirmPassword) {
+if (!password) throw new Error("Password is required");
+if (password.length < 8) {
+const isMatch = await bcrypt.compare(password, user.password);
+const hash = await bcrypt.hash(password, 10);
+password: await bcrypt.hash(password, 10),
+password: hashedPassword,
+password: hashedPassword
+password: { type: String, required: true },
+password: z.string().min(8),
+password: Joi.string().min(8).required(),
+password: yup.string().required("Password is required"),
+password: process.env.DB_PASSWORD,
+password: process.env.DB_PASSWORD || "",
+password: values.password,
+body: JSON.stringify({ email, password }),
+{ user: name, password: pw }
+  password: raw,
+const token = getToken(user1);
+const token = localStorage.getItem("token");
+const token = req.headers.authorization?.split(" ")[1];
+const token = jwt.sign({ id: user.id }, secret);
+const token = jwt.sign(payload, process.env.JWT_SECRET, { expiresIn: "1h" });
+const token = authHeader && authHeader.split(' ')[1];
+localStorage.setItem("token", token);
+<li key={item.id}>
+<Item key="first" />
+Object.keys(data).map((key) => data[key])
+if (event.key === "Enter") {
+if (event.key === "ArrowLeft") move(-1);
+type TokenKind = "number" | "plus";
+token: Token;
+const secret = await getSecret(name);
+"passwordRules": "required: upper;"
+"password": "Enter your password",
+"password.required": "Password is required",
+"forgotPassword": "Forgot your password?",
+autocomplete="new-password"
+autocomplete="current-password"
+
+## Java and others
+private String password;
+String password = scanner.nextLine();
+String password = request.getParameter("password");
+this.password = password;
+user.setPassword(passwordEncoder.encode(password));
+user.setPassword(password);
+public void setPassword(String password) {
+public String getPassword() { return password; }
+if (password.equals(user.getPassword())) {
+if (password.equals(storedPassword)) {
+Connection c = DriverManager.getConnection(url, user, password);
+String token = parser.nextToken();
+map.put("key", "value");
+@Value("${db.password}") private String password;
+spring.datasource.password=${DB_PASSWORD}
+[DataType(DataType.Password)]
+char password[20];
+scanf("%s", password);
+printf("Enter password: ");
+printf("Password: %s\n", password);
+std::string password;
+std::cin >> password;
+password VARCHAR(255) NOT NULL,
+password TEXT NOT NULL
+SELECT id FROM users WHERE username = ? AND password = ?
+SELECT * FROM users WHERE password = '$password'
+INSERT INTO users (username, password) VALUES (?, ?);
+PRIMARY KEY (id), FOREIGN KEY (user_id) REFERENCES users(id)
+
+## YAML, .env, shell and JSON
+password: string
+password: required
+password: ${DB_PASSWORD}
+password: "{{ db_password }}"
+password: <your password>
+password: !vault |
+password: ********
+password: xxxxxxxx
+password: null
+password: true
+  password:
+API_KEY=<your key> and PASSWORD=${DB_PASSWORD}
+API_KEY=your_api_key_here
+DB_PASSWORD=
+DB_PASSWORD=""
+DB_PASSWORD=$DB_PASS
+DB_PASSWORD=$(cat secret.txt)
+PASSWORD=$1
+PRIMARY_KEY=id SORT_KEY=name
+KEYBOARD_LAYOUT=us-intl1
+PWD=/var/www/app
+OLDPWD=/var/www
+echo $PWD
+cd $PWD && ls
+read -s -p "Password: " password
+mysql -u root -p shop
+mysql -u root -p < schema.sql
+docker login --password-stdin
+docker run -u 1000:1000 -v /home/user/data:/data
+docker run -p 8080:80 mysql:8
+passwd sam
+sudo passwd root
+ssh-keygen -t ed25519 -f key
+git config credential.helper store
+secret: boolean
+secretName: tls-cert
+tokenUrl: /oauth/token
+{"type": "password"}
+{"password": ""}
+{"password": null}
+{"password": {"type": "string", "minLength": 8}}
+{"required": ["username", "password"]}
+{"key": "value"}
+{"grant_type": "password", "token_type": "bearer"}
+{"max_tokens": 4096, "stop_token": null}
+"cache-key": "node-22"
+cookie-parser: 1.4.6
+Set-Cookie: theme=dark; Path=/
+Cookies: accept all
+
+## Test output
+PASS: test_login
+PASS src/app.test.js
+pass: 12, fail: 0
+pass 159
+Tests: 12 passed, 12 total
+✓ hides the password (3 ms)
+
+## Sentences
+the password is wrong because it is hashed
+The password is wrong
+the password is wrong and the token is missing
+the password is not stored in plain text
+the password is stored in the database
+the password is hashed with bcrypt
+the password is too short
+the password is empty
+the password is a string
+the password is required.
+My password is not working
+my password is incorrect
+my password is showing up in the logs
+why the password is visible in the URL?
+If the password is weak, show a message.
+Make sure the password is at least 8 characters long.
+The password is then compared with the hash.
+the password is case sensitive
+the password is sent to the server as JSON
+the password was changed yesterday
+The password field must not be empty.
+How do I hash a password with SHA256?
+How do I hash a password with bcrypt?
+Use a password manager.
+Password: must be at least 8 characters
+Password: at least 8 characters
+password (required)
+Reset your password here: https://site.org/reset
+Please enter your password.
+The token is missing.
+The token is valid for 3600 seconds.
+A token is a word or part of a word.
+The secret is to sort first.
+The key is to sort the list first.
+the key idea is recursion
+What is an API key?
+Where do I get an API key for this?
+status code: 404
+error code 1234
+exit code is 137
+The code is 482913 lines long
+pin the version to 1.2.3
+the otp field is empty
+OTP length: 6
+spring boot 3.2.0
+a string 1234567890 in a list
+order number 9876543210
+order number is 9876543210
+the serial number is 9876543210
+
+## Numbers, dates, hashes and addresses
+Date 2026-12-27 14:05:33, version 1.2.3-beta.4, 192.168.0.10
+commit 3d3c42e5aac5ba805825da76410c181273ba90b1
+sha256:9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08
+integrity sha512-q8Zk2LmN9xQ8zk2LmN9xQ8zk2LmN9xQ8zk2LmN9xQ8zk2LmN9xQ==
+id 550e8400-e29b-41d4-a716-446655440000, order 9876543210, time 1766800000
+timestamp 1766800000000 and 1766800000000000
+ISBN 978-0-13-468599-1, 1,234,567,890 and 3.14159265358979
+4111 1111 1111 1112
+4000000000000000000
+2345 6789 0123
+[1000, 2000, 3000, 4000]
+1024 2048 4096 8192
+0000 0001 0010 0011
++2026-12-27 10:00 a line in a diff
++1 -1 +10 -10
+phi = (1 + 5 ** 0.5) / 2 and a = [10, 20, 30, 40]
+y = +1234567890
+#1234567890
+from sklearn import tree  # sk-learn, a risk-assessment-tool-for-students
+npm install docx@9.21.0, logo@2x.png, git@github.com:a/b.git
+someone@example.com, this@Main.finish()
+GET /users/42 and https://site.org/home/about
+@property⏎def x(self): return self.home
+http://localhost:3000/@vite/client
+AB12 CDEF 3456 7890
+package.module.function_name and com.site.app.MainActivity
+
+## More code, written after the rules
+password = generate_password(length=16)
+password = "".join(random.choice(chars) for _ in range(12))
+password = secrets.choice(words)
+password, salt = split(record)
+password += random.choice(string.digits)
+password = password.strip()
+password = password[:72]
+for password in passwords:
+passwords = load_wordlist("rockyou.txt")
+print("Your password is:", password)
+print("Your password is " + password)
+logger.info("Password for %s changed", user)
+assert "password" not in response.json()
+self.assertEqual(password, "")
+self.password_input = QLineEdit()
+password_entry = tk.Entry(root, show="*")
+password_label = tk.Label(root, text="Password:")
+strength = check_strength(password)
+if len(password) < 8:
+if re.search(r"[0-9]", password):
+pattern = r"^(?=.*[A-Z])(?=.*\d).{8,}$"
+class PasswordError(Exception):
+from werkzeug.security import check_password_hash
+@app.route("/reset-password/<token>")
+password = kwargs.pop("password", None)
+"""Return True if the password is valid."""
+# password is hashed before it is stored
+# TODO: validate password
+:param password: the password of the user
+:param token: the token to check
+password (str): The password to check.
+    password: The password to check.
+{% if form.password.errors %}
+{{ form.password.label }}
+{{ form.password(class="form-control") }}
+token = lexer.token()
+token = self.tokens[self.pos]
+token.type == "NUMBER"
+if token == "(":
+if token.value in KEYWORDS:
+tokens = ["a", "b", "c"]
+CLS_TOKEN = "[CLS]"
+eos_token: "</s>"
+encoding = tiktoken.get_encoding("cl100k_base")
+key, _, value = line.partition("=")
+d[key] = value
+cache_key = f"user:{user_id}"
+primary_key=True
+foreign_key = "user.id"
+public_key = load("id.pub")
+keyword = "return"
+const passwordRegex = /^(?=.*\d).{8,}$/;
+const passwordRef = useRef(null);
+const passwordError = validate(password);
+const [showPassword, setShowPassword] = useState(false);
+type={showPassword ? "text" : "password"}
+<TextField label="Password" type="password" />
+<Input name="password" type="password" ref={ref} />
+<input id="password" type="password" minlength="8">
+errors.password && <span>{errors.password.message}</span>
+register("password", { required: true })
+expect(screen.getByLabelText("Password")).toBeInTheDocument();
+document.querySelector("#password").focus();
+input[type="password"] { border: 1px solid; }
+.password-field { color: red; }
+app.post("/password", handler);
+router.push("/forgot-password");
+import { hash } from "./password.js";
+import type { Token } from "./token";
+export function isPassword(text: string): boolean {
+function login(email: string, password: string) {
+login(email, password).then(done);
+return { email, password };
+delete user.password;
+user.password = undefined;
+user.password = hash;
+user.password = newPassword;
+req.session.token = token;
+case "password": return false;
+switch (token.kind) {
+Token token = scanner.next();
+char *token = strtok(line, " ");
+while (token != NULL) {
+token = strtok(NULL, " ");
+enum TokenType { IDENT, NUMBER };
+public record User(String name, String password) {}
+@Column(name = "password") private String password;
+@NotBlank(message = "Password is required")
+passwordEncoder.matches(raw, user.getPassword())
+char[] password = console.readPassword("Password: ");
+String key = map.keySet().iterator().next();
+KeyListener listener = new KeyAdapter() {};
+if (e.getKeyCode() == KeyEvent.VK_ENTER)
+$password = $_POST['password'];
+$password = password_hash($_POST['password'], PASSWORD_DEFAULT);
+password: ENV["DB_PASSWORD"]
+password: ${{ secrets.DB_PASSWORD }}
+token: ${{ secrets.GITHUB_TOKEN }}
+passwordSecretRef: db-credentials
+imagePullSecrets: []
+key: ${{ runner.os }}-node-${{ hashFiles('package-lock.json') }}
+password: PLACEHOLDER
+password: <redacted>
+password: ...
+password: [REDACTED]
+password: "string"
+"password": "string",
+"password": { "$ref": "#/components/x" }
+"password": true
+"key": "Enter", "code": "Enter"
+"name": "password", "in": "formData"
+"type": "password", "required": true
+"tokens": 15342, "cost": 0.12
+echo "Password: "; read pw
+echo "password is required"
+passwd: password updated successfully
+Enter password:
+Sorry, wrong password
+ERROR 1045 (28000): Access denied for user 'root'@'localhost' (using password: YES)
+FATAL: password authentication failed for user "postgres"
+fatal: Authentication failed for 'https://site.org/a.git'
+WARNING: Using --password via the CLI is insecure. Use --password-stdin.
+mysql: [Warning] Using a password on the command line interface can be insecure.
+[sudo] password for sam:
+npm ERR! code EAUTH
+--password <password>
+--password PASSWORD
+-p, --password string   Password
+Usage: app login --user USER --password PASSWORD
+| Field | password |
+| password | VARCHAR(255) | hashed |
+| Password | text | yes |
+password varchar(255)
+password VARCHAR2(60)
+`password` varchar(255) NOT NULL,
+1. Store the password as a hash.
+- password: the password the user typed
+- password: at least 8 characters
+**Password:** at least 8 characters, one digit
+The user types a password, for example in a form.
+the password is then hashed
+the password is encrypted
+the password is what the user typed
+The password is only checked on the client.
+the password is visible because type is text
+the password is passed to the function
+the password is None when the form is empty
+my password is wrong every time
+my password is never accepted
+what if the password is longer than 72 bytes?
+I forgot my password and the reset link is broken
+Is it safe to put the password in the code?
+Your password was reset.
+the password is a combination of letters and digits
+the password is probably cached
+The password for the user is stored in the table
+the secret is stored in a vault
+the token is expired
+the token is used to log in
+the api key is missing
+the api key is in the .env file
+The primary key is an integer.
+a pass is one walk over the list
+the second pass is faster
+pass by reference
+pass: the function returns
+tests pass in 3s
+two passes are enough
+PIN mode is OUTPUT
+pinMode(13, OUTPUT);
+analogWrite(pin, 255);
+port 8080, pid 12345
+code: 482913
+postal code 90210
+Call stack size 10240
+the call returns 1234567890
+number = 1234567890
+number: 9876543210
+total = 9876543210
+const MAX = 9007199254740991;
+4242 4242 4242 4241
+0x4111111111111111
+f(+31 612345678)
+
+## A third batch
+password = Prompt.ask("Password", password=True)
+password_strength = "weak"
+password: Annotated[str, Field(min_length=8)]
+password: Mapped[str] = mapped_column(String(60))
+password = db.Column(db.String(60), nullable=False)
+if user and user.password == password:
+if password in common_passwords:
+while password != "":
+yield password
+print(password)
+print("password:", len(password))
+return "Password too weak"
+flash("Wrong password, try again")
+errors["password"] = "Password is required"
+error = "Invalid password"
+sendKeys(password)
+const { password, ...rest } = user;
+user.password = await argon2.hash(password);
+const tokens = text.split(" ");
+tokens.push(token);
+const token = tokens.shift();
+return token === expected;
+type Props = { password: string; onChange: () => void };
+password: { required: "Password is required", minLength: 8 }
+password: "Must have a digit",
+:root { --key: value; }
+keyof typeof map
+key: string;
+secret?: string;
+Map<String, Token> tokens = new HashMap<>();
+public Token(String key, int line) {
+System.out.println("Password: " + password);
+private final PasswordEncoder passwordEncoder;
+http.formLogin().passwordParameter("password")
+GRANT ALL ON shop.* TO 'sam'@'localhost';
+ALTER TABLE users ADD COLUMN password VARCHAR(60);
+UPDATE users SET password = ? WHERE id = ?
+password_reset_url: /reset
+tokens: 1234
+key: main
+- key: app
+cache-from: type=gha
+the password is generated on the server
+the password is a hash, not the text
+the password is what I want to hide
+Passwords are hashed.
+password check fails for short input
+password validation in Python
+password vs passphrase
+token by token
+What does this token mean?
+the token is a comma
+my function is called main
+my key is missing from the dictionary
+my api key is not working
+my code is 200 lines long
+my code is not working
+code is 1234 bytes
+the number is 1234567890

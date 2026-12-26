@@ -1,4 +1,4 @@
-import type { HiddenKind, Rule } from './rule.js';
+import type { Rule, Scanner, Span } from './rule.js';
 
 /**
  * Keys, tokens and passwords. Every pattern is bounded or starts at a fixed word, so that a long
@@ -9,25 +9,12 @@ import type { HiddenKind, Rule } from './rule.js';
 const PLACEHOLDER =
   /^(?:[<[{$%*.]|x{3,}$|your[_-]|(?:none|null|true|false|undefined|required|optional|string)$)/i;
 
-/** Settings about a secret, such as `token_type`, are not the secret itself. */
-const ABOUT_A_SECRET =
-  /(?:type|name|url|uri|field|label|path|file|count|limit|length|size|hint|placeholder|error|message|index|column|ids?|regex|pattern|endpoint|expir\w*|ttl)["']?\s*(?::=|=>|:|=)?\s*["']?$/i;
-
-/** `user.password2` or `config.key`: code that points at a value. */
-const CODE_REFERENCE = /^[A-Za-z_]\w*(?:\.[A-Za-z_]\w*)+$/;
-
 const secretOf = (match: RegExpExecArray): string => match.groups?.['secret'] ?? match[0];
-const nameOf = (match: RegExpExecArray): string => match.groups?.['name'] ?? '';
-
-const isRealSecret = (match: RegExpExecArray): boolean =>
-  !PLACEHOLDER.test(secretOf(match)) &&
-  !ABOUT_A_SECRET.test(nameOf(match)) &&
-  !CODE_REFERENCE.test(secretOf(match));
-
-const isPasswordName = (match: RegExpExecArray): boolean =>
-  /pass|pwd|credential/i.test(nameOf(match));
 
 const token = (regex: RegExp): Rule => ({ kind: 'key', regex });
+
+const SESSION_NAME =
+  /(?<![\w.-])(?:PHPSESSID|JSESSIONID|ASP\.NET_SessionId|connect\.sid|sessionid)["']?\s{0,3}[=:]\s{0,3}["']?(?<secret>[\w.%:+/=-]{16,300})/dgi;
 
 const TOKENS: Rule[] = [
   // OpenAI, Anthropic and OpenRouter. "risk-assessment-..." and "sk-learn" are not keys.
@@ -53,8 +40,18 @@ const TOKENS: Rule[] = [
   token(/hooks\.slack\.com\/services\/(?<secret>[A-Za-z0-9/_-]{20,})/dg),
   token(/(?<![A-Za-z0-9_.-])SG\.[A-Za-z0-9_-]{16,}\.[A-Za-z0-9_-]{16,}/g),
   token(/(?<![0-9])[0-9]{8,10}:AA[A-Za-z0-9_-]{30,}/g),
+  // Discord bots and webhooks
+  token(
+    /(?<![\w.-])[MNO][A-Za-z0-9_-]{22,28}\.[A-Za-z0-9_-]{6,7}\.[A-Za-z0-9_-]{27,45}(?![\w.-])/g,
+  ),
+  token(/discord(?:app)?\.com\/api\/webhooks\/[0-9]{1,30}\/(?<secret>[A-Za-z0-9_-]{30,100})/dg),
+  // Shopify, DigitalOcean, Databricks, Linear, Notion, Supabase, Twilio
+  token(/(?<![A-Za-z0-9_])(?:shp(?:at|ca|pa|ss)_|do[opr]_v1_|sbp_)[a-f0-9]{32,}/g),
+  token(/(?<![A-Za-z0-9_])(?:lin_api_|ntn_)[A-Za-z0-9]{30,}/g),
+  token(/(?<![A-Za-z0-9_])(?:dapi|SK)[a-f0-9]{32}(?![A-Za-z0-9])/g),
   // JSON Web Tokens
   token(/(?<![A-Za-z0-9_-])eyJ[A-Za-z0-9_-]{8,}\.eyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}/g),
+  token(SESSION_NAME),
   // Authorization headers
   token(/\b[Bb]earer\s+(?<secret>(?=[A-Za-z._~+/=-]{0,200}[0-9])[A-Za-z0-9._~+/=-]{16,})/dg),
   token(
@@ -62,36 +59,33 @@ const TOKENS: Rule[] = [
   ),
 ];
 
-/** The kind follows the name of the setting, so `DB_PASSWORD=...` is reported as a password. */
-function namedSecret(regex: RegExp, accept: (match: RegExpExecArray) => boolean): Rule[] {
-  const onlyIf = /key|secret|token|passw|pwd|pass|credential|dsn|database_url/i;
-  const rule = (kind: HiddenKind, wantsPassword: boolean): Rule => ({
-    kind,
-    regex,
-    onlyIf,
-    accept: (match) => isPasswordName(match) === wantsPassword && accept(match),
-  });
-  return [rule('password', true), rule('key', false)];
-}
-
-/** `API_KEY=...` at the start of a line, as in a .env file. */
-const ENV_LINE =
-  /^[ \t]*(?:export[ \t]+)?(?<name>(?:[A-Z0-9]+_)*(?:APIKEY|KEY|SECRET|TOKEN|PASSWORD|PASSWD|PWD|PASS|CREDENTIALS?|DSN|DATABASE_URL)(?:_[A-Z0-9]+)*)[ \t]*=[ \t]*["']?(?<secret>[^\s"'#\\]{3,})/dgm;
-
-/** `"api_key": "..."`, `password = '...'`, `accessToken: "..."` */
-const QUOTED_VALUE =
-  /(?<![A-Za-z0-9])(?<name>[A-Za-z0-9_.-]{0,40}?(?:api[_-]?key|secret|access[_-]?key|private[_-]?key|account[_-]?key|token|passw(?:or)?d|pwd|credentials?)(?![a-z])[A-Za-z0-9_.-]{0,40}["']?)\s*(?::=|=>|:|=)\s*["'](?<secret>[^"'\s]{8,})(?=["'])/dgi;
-
-/** The same without quotes: YAML, command line flags, query strings. */
-const PLAIN_VALUE =
-  /(?<![A-Za-z0-9])(?<name>[A-Za-z0-9_.-]{0,40}?(?:api[_-]?key|secret|access[_-]?key|private[_-]?key|account[_-]?key|token|passw(?:or)?d|pwd)(?![a-z])[A-Za-z0-9_.-]{0,40})\s*[:=]\s*(?!=)(?<secret>(?=[^\s"'`,;(){}[\]<>&|\\]{0,200}[0-9!@#$%^*+~?])(?![A-Za-z_][\w.]*\()[^\s"'`,;(){}[\]<>&|\\]{6,})/dgi;
-
 const isNumber = (text: string): boolean => /^[0-9.,_]+$/.test(text);
 
-/** Plain words are common as values (`SORT_KEY=name`), so a key has to look like one. */
-function looksRandom(text: string): boolean {
-  return text.length >= 16 || /[0-9]/.test(text) || (/[a-z]/.test(text) && /[A-Z]/.test(text));
-}
+/** Every value in a cookie header that is long enough to be a session. */
+const COOKIE_HEADER = /\b(?:set-)?cookie["']?\s{0,3}[:=]\s{0,3}["']?/gi;
+const COOKIE_LINE = /[^\r\n"']{1,4000}/y;
+const COOKIE_PAIR = /(?<name>[\w.%-]{1,80})=(?<secret>[^\s;,]{8,})/dg;
+
+export const cookies: Scanner = function* (text): Generator<Span> {
+  if (!/cookie/i.test(text)) return;
+  let position = 0;
+  for (const header of text.matchAll(COOKIE_HEADER)) {
+    const start = header.index + header[0].length;
+    if (start < position) continue;
+    COOKIE_LINE.lastIndex = start;
+    const line = COOKIE_LINE.exec(text)?.[0] ?? '';
+    position = start + line.length;
+    for (const pair of line.matchAll(COOKIE_PAIR)) {
+      const [from, to] = pair.indices?.groups?.['secret'] ?? [0, 0];
+      const isAttribute = /^(?:path|domain|expires|max-age|samesite)$/i.test(
+        pair.groups?.['name'] ?? '',
+      );
+      const value = secretOf(pair);
+      if (isAttribute || PLACEHOLDER.test(value) || !/[0-9]/.test(value)) continue;
+      yield { start: start + from, end: start + to, kind: 'key' };
+    }
+  }
+};
 
 export const SECRET_RULES: Rule[] = [
   {
@@ -119,28 +113,52 @@ export const SECRET_RULES: Rule[] = [
     regex: /(?:^|\s)(?:-u|--user)\s+["']?[^\s:"'-][^\s:"']{0,63}:(?<secret>[^\s"']{3,})/dg,
     accept: (match) => !isNumber(secretOf(match)) && !PLACEHOLDER.test(secretOf(match)),
   },
-  ...namedSecret(
-    ENV_LINE,
-    (match) =>
-      !isNumber(secretOf(match)) &&
-      isRealSecret(match) &&
-      (isPasswordName(match) || looksRandom(secretOf(match))),
-  ),
-  ...namedSecret(QUOTED_VALUE, isRealSecret),
-  ...namedSecret(PLAIN_VALUE, (match) => !isNumber(secretOf(match)) && isRealSecret(match)),
   {
-    // "my password is Hunter2x". The value needs a digit, capital or symbol, so that
-    // "the password is wrong" stays readable.
+    // mysql -u root -pPASSWORD: without a space, as MySQL wants it
     kind: 'password',
     regex:
-      /\b(?:[Pp]ass(?:word|wd|code)|PASSWORD|[Pp]wd)\s+(?:is|was|IS|WAS)\s*:?\s+["'`]?(?<secret>(?=[^\s"'`]{0,200}[0-9A-Z!@#$%^&*+~?_])[^\s"'`,;]{6,})/dg,
-    accept: isRealSecret,
+      /\b(?:mysql\w{0,10}|mariadb(?:-\w{1,10})?)(?:\.exe)?(?=\s)[^\n|;&]{0,200}?\s-p["']?(?<secret>[^\s"'|;&]{3,200})/dg,
+    accept: (match) => !PLACEHOLDER.test(secretOf(match)),
   },
   {
-    // password `Hunter2x`
+    // sshpass -p PASSWORD, docker login -p PASSWORD, redis-cli -a PASSWORD
     kind: 'password',
     regex:
-      /\b(?:[Pp]ass(?:word|wd|code)|PASSWORD|[Pp]wd)\s*(?:[:=]|is|was)?\s*[`"'](?<secret>(?=[^\s`"']{0,200}[0-9A-Z!@#$%^&*+~?])[^\s`"']{6,})(?=[`"'])/dg,
-    accept: isRealSecret,
+      /\b(?:sshpass|docker login|podman login|redis-cli)(?=\s)[^\n|;&]{0,200}?\s-[pa]\s{0,3}["']?(?<secret>[^\s"'|;&-][^\s"'|;&]{2,200})/dg,
+    accept: (match) => !isNumber(secretOf(match)) && !PLACEHOLDER.test(secretOf(match)),
+  },
+  {
+    // user/pass: sam/PASSWORD
+    kind: 'password',
+    regex:
+      /\b(?:user(?:name)?|login)\s?\/\s?(?:pass(?:word)?|pw|pwd)(?:\s?[:=]\s{0,3}|\s{1,3}(?:is\s)?)[^\s/]{1,64}\s?\/\s?(?<secret>[^\s/]{3,200})/dgi,
+    accept: (match) => !PLACEHOLDER.test(secretOf(match)),
+  },
+  {
+    // net use Z: \\\\server\\share /user:sam PASSWORD
+    kind: 'password',
+    regex: /\bnet use(?=\s)[^\n]{0,200}?\/user:\S{1,100}\s{1,3}(?<secret>[^\s/][^\s]{2,200})/dgi,
+    accept: (match) => !PLACEHOLDER.test(secretOf(match)),
+  },
+  {
+    // .netrc, redis.conf and SQL
+    kind: 'password',
+    regex:
+      /(?:\blogin\s{1,8}\S{1,64}\s{1,8}password\s{1,8}|^[ \t]{0,8}requirepass[ \t]{1,8}|\bidentified\s{1,8}(?:with\s{1,8}\w{1,40}\s{1,8})?by\s{1,8})["']?(?<secret>[^\s"';]{3,200})/dgim,
+    accept: (match) => !PLACEHOLDER.test(secretOf(match)),
+  },
+  {
+    // echo "root:PASSWORD" | chpasswd, echo PASSWORD | sudo -S
+    kind: 'password',
+    regex:
+      /\becho\s{1,3}(?:-n\s{1,3})?["']?(?:[\w.-]{1,40}:)?(?<secret>[^\s"':|]{3,200})["']?\s{0,3}\|\s{0,3}(?:sudo\s{1,3})?(?:chpasswd|sudo\s{1,3}-S|docker login)/dg,
+    accept: (match) => !PLACEHOLDER.test(secretOf(match)),
+  },
+  {
+    // getConnection(url, "user", "PASSWORD"), smtp.login("user", "PASSWORD"), auth=("user", "...")
+    kind: 'password',
+    regex:
+      /(?:\.login|HTTPBasicAuth|PasswordAuthentication|NetworkCredential|\bauth\s{0,3}=\s{0,3}|(?:getConnection|new Sequelize)\([^,\n]{1,200},\s{0,3})\(?\s{0,3}["'][^"'\n]{1,100}["']\s{0,3},\s{0,3}["'](?<secret>[^"'\n]{3,200})["']/dg,
+    accept: (match) => !PLACEHOLDER.test(secretOf(match)),
   },
 ];
