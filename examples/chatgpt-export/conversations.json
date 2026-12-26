@@ -1,0 +1,163 @@
+[
+ {
+  "conversation_id": "33333333-3333-4333-8333-333333333333",
+  "title": "Rounding money in Python",
+  "create_time": 1793736000,
+  "update_time": 1793736300,
+  "current_node": "n5",
+  "mapping": {
+   "n0": {
+    "id": "n0",
+    "parent": null,
+    "children": [
+     "n1"
+    ],
+    "message": null
+   },
+   "n1": {
+    "id": "n1",
+    "parent": "n0",
+    "children": [
+     "n2",
+     "n4"
+    ],
+    "message": {
+     "author": {
+      "role": "user"
+     },
+     "create_time": 1793736000,
+     "recipient": "all",
+     "content": {
+      "content_type": "text",
+      "parts": [
+       "Why does 0.1 + 0.2 give 0.30000000000000004 in Python?"
+      ]
+     },
+     "metadata": {}
+    }
+   },
+   "n2": {
+    "id": "n2",
+    "parent": "n1",
+    "children": [],
+    "message": {
+     "author": {
+      "role": "assistant"
+     },
+     "create_time": 1793736020,
+     "recipient": "all",
+     "content": {
+      "content_type": "text",
+      "parts": [
+       "(An answer that Sam regenerated. It is on an abandoned branch.)"
+      ]
+     },
+     "metadata": {
+      "model_slug": "gpt-5"
+     }
+    }
+   },
+   "n4": {
+    "id": "n4",
+    "parent": "n1",
+    "children": [
+     "n5"
+    ],
+    "message": {
+     "author": {
+      "role": "assistant"
+     },
+     "create_time": 1793736060,
+     "recipient": "all",
+     "content": {
+      "content_type": "text",
+      "parts": [
+       "Because 0.1 has no exact binary form. For money, use `decimal.Decimal` or whole cents."
+      ]
+     },
+     "metadata": {
+      "model_slug": "gpt-5"
+     }
+    }
+   },
+   "n5": {
+    "id": "n5",
+    "parent": "n4",
+    "children": [],
+    "message": {
+     "author": {
+      "role": "user"
+     },
+     "create_time": 1793736300,
+     "recipient": "all",
+     "content": {
+      "content_type": "text",
+      "parts": [
+       "Thanks!"
+      ]
+     },
+     "metadata": {}
+    }
+   }
+  }
+ },
+ {
+  "conversation_id": "44444444-4444-4444-8444-444444444444",
+  "title": "Birthday cake",
+  "create_time": 1793739600,
+  "update_time": 1793739660,
+  "current_node": "b2",
+  "mapping": {
+   "b0": {
+    "id": "b0",
+    "parent": null,
+    "children": [
+     "b1"
+    ],
+    "message": null
+   },
+   "b1": {
+    "id": "b1",
+    "parent": "b0",
+    "children": [
+     "b2"
+    ],
+    "message": {
+     "author": {
+      "role": "user"
+     },
+     "create_time": 1793739600,
+     "recipient": "all",
+     "content": {
+      "content_type": "text",
+      "parts": [
+       "A cake recipe without eggs?"
+      ]
+     },
+     "metadata": {}
+    }
+   },
+   "b2": {
+    "id": "b2",
+    "parent": "b1",
+    "children": [],
+    "message": {
+     "author": {
+      "role": "assistant"
+     },
+     "create_time": 1793739660,
+     "recipient": "all",
+     "content": {
+      "content_type": "text",
+      "parts": [
+       "Use mashed banana in place of the eggs."
+      ]
+     },
+     "metadata": {
+      "model_slug": "gpt-5"
+     }
+    }
+   }
+  }
+ }
+]

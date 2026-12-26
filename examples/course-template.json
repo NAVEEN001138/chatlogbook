@@ -1,0 +1,66 @@
+{
+  "format": "chatlogbook-template/1",
+  "name": "cs101",
+  "title": "CS101 AI-use log",
+  "intro": "Hand in this log together with your code.",
+  "layout": "forms",
+  "page": "portrait",
+  "about": [
+    {
+      "label": "Student",
+      "key": "name",
+      "required": true
+    },
+    {
+      "label": "Assignment",
+      "key": "assignment",
+      "required": true
+    }
+  ],
+  "fields": [
+    {
+      "label": "When",
+      "value": "date"
+    },
+    {
+      "label": "Tool",
+      "value": "toolAndModel"
+    },
+    {
+      "label": "Purpose",
+      "value": "student.aim",
+      "required": true,
+      "help": "One sentence is enough."
+    },
+    {
+      "label": "Prompt",
+      "value": "prompt"
+    },
+    {
+      "label": "Answer",
+      "value": "output"
+    },
+    {
+      "label": "Verdict",
+      "value": "student.verdict",
+      "required": true,
+      "help": "Correct, partly correct or wrong?"
+    },
+    {
+      "label": "How I checked it",
+      "value": "student.evidence",
+      "required": true
+    },
+    {
+      "label": "Other remarks",
+      "value": "student.remarks"
+    }
+  ],
+  "closing": [
+    {
+      "label": "What I learned",
+      "key": "learned",
+      "required": false
+    }
+  ]
+}

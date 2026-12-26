@@ -1,0 +1,260 @@
+{
+  "format": "chatlogbook-draft/1",
+  "help": [
+    "Write your answers between the quotes under \"about\" and in the \"student\" part of each entry.",
+    "Inside the quotes, write \\n for a new line and \\\" for a quotation mark.",
+    "Set \"include\" to false to leave a prompt out. The log will say how many were left out.",
+    "Read every prompt and output. Automatic hiding can miss private text."
+  ],
+  "template": "general",
+  "about": {
+    "name": "Sam Doe (invented)",
+    "studentId": "0000000",
+    "course": "CS101 Programming",
+    "assignment": "Library fines"
+  },
+  "redaction": {
+    "on": true,
+    "ownWords": 0
+  },
+  "searches": [
+    {
+      "source": "claude-code",
+      "tool": "Claude Code",
+      "result": "searched",
+      "from": "",
+      "to": "",
+      "oneProject": true,
+      "damaged": 0
+    },
+    {
+      "source": "codex",
+      "tool": "Codex",
+      "result": "searched",
+      "from": "",
+      "to": "",
+      "oneProject": true,
+      "damaged": 0
+    },
+    {
+      "source": "chatgpt",
+      "tool": "ChatGPT",
+      "result": "searched",
+      "from": "",
+      "to": "",
+      "oneProject": true,
+      "damaged": 0
+    },
+    {
+      "source": "claude-code",
+      "tool": "Claude Code",
+      "result": "searched",
+      "from": "",
+      "to": "",
+      "oneProject": false,
+      "damaged": 0
+    },
+    {
+      "source": "codex",
+      "tool": "Codex",
+      "result": "searched",
+      "from": "",
+      "to": "",
+      "oneProject": false,
+      "damaged": 0
+    },
+    {
+      "source": "chatgpt",
+      "tool": "ChatGPT",
+      "result": "searched",
+      "from": "",
+      "to": "",
+      "oneProject": false,
+      "damaged": 0
+    }
+  ],
+  "chats": [
+    {
+      "id": "c43954fa",
+      "tool": "Claude Code",
+      "status": "included",
+      "prompts": 3,
+      "omitted": {}
+    },
+    {
+      "id": "26bfa0d9",
+      "tool": "Codex",
+      "status": "included",
+      "prompts": 1,
+      "omitted": {
+        "automaticMessages": 1
+      }
+    },
+    {
+      "id": "1add3178",
+      "tool": "ChatGPT",
+      "status": "included",
+      "prompts": 2,
+      "omitted": {
+        "abandonedBranches": 1
+      }
+    },
+    {
+      "id": "48d9b494",
+      "tool": "ChatGPT",
+      "status": "left out",
+      "prompts": 0,
+      "omitted": {}
+    }
+  ],
+  "entries": [
+    {
+      "id": "08e0289d1d1dbf52",
+      "date": "2026-11-02 09:12",
+      "tool": "Claude Code 2.1.0",
+      "model": "claude-sonnet-5",
+      "include": true,
+      "student": {
+        "aim": "Get a first version of the fine rule.",
+        "changes": "I renamed the parameter and added a docstring.",
+        "reflection": "The formula was right. I checked it by hand for 1, 40 and 41 days."
+      },
+      "prompt": "Write a Python function that returns the fine for a late library book. 0.25 per day, but never more than 10 euros. The file is [hidden: home folder]/courses/cs101/library-fines/fines.py",
+      "output": "I added the function to `fines.py`:\n\n```python\ndef fine(days_late: int) -> float:\n    return min(days_late * 0.25, 10.0)\n```\n\nIt multiplies the days by 0.25 and stops at 10.",
+      "record": {
+        "chat": "c43954fa",
+        "source": "claude-code",
+        "origin": "970328faa5de244f",
+        "at": "2026-11-02T09:12:00.000Z",
+        "textHash": "97145564c8ab4ae3",
+        "hidden": {
+          "home folder": 1
+        },
+        "omitted": {
+          "toolCalls": 1,
+          "thinking": 1
+        }
+      }
+    },
+    {
+      "id": "3552c5e502b06814",
+      "date": "2026-11-02 09:13",
+      "tool": "Claude Code 2.1.0",
+      "model": "claude-sonnet-5",
+      "include": true,
+      "student": {
+        "aim": "Find out what happens with a book that is returned early.",
+        "changes": "Used the max() call as it was.",
+        "reflection": "I had expected the bug, and the table showed it clearly. My own test for -3 now gives 0."
+      },
+      "prompt": "What happens when days_late is negative? | I think it should be 0",
+      "output": "Now it returns a negative fine, which is wrong. Use `max(days_late, 0)`:\n\n| days_late | before | after |\n| --- | --- | --- |\n| -3 | -0.75 | 0.0 |\n| 4 | 1.0 | 1.0 |",
+      "record": {
+        "chat": "c43954fa",
+        "source": "claude-code",
+        "origin": "ab4007e086478220",
+        "at": "2026-11-02T09:13:10.000Z",
+        "textHash": "e4064d305a5f0525",
+        "hidden": {},
+        "omitted": {}
+      }
+    },
+    {
+      "id": "d7b293206c511da4",
+      "date": "2026-11-03 20:00",
+      "tool": "ChatGPT",
+      "model": "gpt-5",
+      "include": true,
+      "student": {
+        "aim": "Understand a rounding surprise in my output.",
+        "changes": "None, I only read it.",
+        "reflection": "I looked up decimal in the Python docs to confirm this. I store cents as whole numbers now."
+      },
+      "prompt": "Why does 0.1 + 0.2 give 0.30000000000000004 in Python?",
+      "output": "Because 0.1 has no exact binary form. For money, use `decimal.Decimal` or whole cents.",
+      "record": {
+        "chat": "1add3178",
+        "source": "chatgpt",
+        "origin": "6d118f82ac780cd5",
+        "at": "2026-11-03T20:00:00.000Z",
+        "textHash": "1a1b42eb99ebc5a1",
+        "hidden": {},
+        "omitted": {}
+      }
+    },
+    {
+      "id": "8bbc7897760f277a",
+      "date": "2026-11-03 20:05",
+      "tool": "ChatGPT",
+      "model": "",
+      "include": false,
+      "student": {
+        "aim": "",
+        "changes": "",
+        "reflection": ""
+      },
+      "prompt": "Thanks!",
+      "output": "",
+      "record": {
+        "chat": "1add3178",
+        "source": "chatgpt",
+        "origin": "58b681945becbbf4",
+        "at": "2026-11-03T20:05:00.000Z",
+        "textHash": "27ee22226dee93a9",
+        "hidden": {},
+        "omitted": {}
+      }
+    },
+    {
+      "id": "7163980fb7450c28",
+      "date": "2026-11-04 18:40",
+      "tool": "Claude Code 2.1.0",
+      "model": "claude-sonnet-5",
+      "include": true,
+      "student": {
+        "aim": "Find out why the email test failed.",
+        "changes": "Added a wait before connecting. Moved the password to an environment variable.",
+        "reflection": "The advice worked. I should not have pasted a password into a chat, so I changed it."
+      },
+      "prompt": "The email test fails. My settings are SMTP_PASSWORD=[hidden: password] and the sender is [hidden: email]",
+      "output": "The test connects before the server is ready. Wait for the port first. Also move the password out of the code, and change it, because it is now in this chat.",
+      "record": {
+        "chat": "c43954fa",
+        "source": "claude-code",
+        "origin": "84350ce835f84475",
+        "at": "2026-11-04T18:40:00.000Z",
+        "textHash": "9fc60ea75c4fbdde",
+        "hidden": {
+          "password": 1,
+          "email": 1
+        },
+        "omitted": {}
+      }
+    },
+    {
+      "id": "65ea59c7f50b390d",
+      "date": "2026-11-05 14:00",
+      "tool": "Codex 0.99.0",
+      "model": "gpt-5-codex",
+      "include": true,
+      "student": {
+        "aim": "Get test ideas for edge cases.",
+        "changes": "I removed one test and wrote one for exactly 40 days.",
+        "reflection": "Two of the three cases were already in my own tests. The one for 40 days was new to me."
+      },
+      "prompt": "Write three edge case tests for fine() with pytest",
+      "output": "# Tests\n\n```python\nimport pytest\nfrom fines import fine\n\n@pytest.mark.parametrize(\"days, expected\", [(0, 0.0), (40, 10.0), (-1, 0.0)])\ndef test_fine(days, expected):\n    assert fine(days) == expected\n```",
+      "record": {
+        "chat": "26bfa0d9",
+        "source": "codex",
+        "origin": "ba4384719ee82b7e",
+        "at": "2026-11-05T14:00:10.000Z",
+        "textHash": "3f931ea438cafa9a",
+        "hidden": {},
+        "omitted": {
+          "thinking": 1
+        }
+      }
+    }
+  ]
+}
