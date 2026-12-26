@@ -1,0 +1,18 @@
+name: A course format does not fit
+description: Your course asks for something that a template cannot express
+labels: [template]
+body:
+  - type: textarea
+    id: fields
+    attributes:
+      label: Which fields does the course ask for, and in which layout?
+      description: A link to a public page of the course is ideal. Do not upload private course material.
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: What is not possible with a course template?
+      description: See docs/templates.md
+    validations:
+      required: true

@@ -1,0 +1,25 @@
+name: Support another AI tool
+description: Ask for a reader for a tool that is not supported yet
+labels: [reader]
+body:
+  - type: markdown
+    attributes:
+      value: '**Do not paste real chats.** Describe the structure with invented text.'
+  - type: input
+    id: tool
+    attributes:
+      label: Which tool?
+    validations:
+      required: true
+  - type: textarea
+    id: where
+    attributes:
+      label: Where does it keep its chats, or how do you export them?
+    validations:
+      required: true
+  - type: textarea
+    id: format
+    attributes:
+      label: What does one record look like?
+      description: Field names with invented values
+      render: json
