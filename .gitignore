@@ -1,0 +1,12 @@
+node_modules/
+dist/
+build/
+*.tgz
+*.log
+.DS_Store
+
+# A student log is private. Never commit one by accident.
+*.draft.json
+*.draft.json.bak
+ai-log.*
+!examples/**

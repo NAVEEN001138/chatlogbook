@@ -1,0 +1,53 @@
+{
+  "name": "chatlogbook",
+  "version": "0.1.0",
+  "description": "Turn your own AI chats into the AI-use log your course asks for. Runs only on your computer.",
+  "keywords": [
+    "ai-disclosure",
+    "ai-use-log",
+    "prompt-log",
+    "students",
+    "claude-code",
+    "codex",
+    "chatgpt"
+  ],
+  "license": "MIT",
+  "author": "NAVEEN001138",
+  "type": "module",
+  "bin": {
+    "chatlogbook": "dist/cli.js"
+  },
+  "files": [
+    "dist",
+    "examples",
+    "docs",
+    "CHANGELOG.md"
+  ],
+  "engines": {
+    "node": ">=22.13"
+  },
+  "scripts": {
+    "format": "prettier --write .",
+    "check:format": "prettier --check .",
+    "check:lint": "eslint . --max-warnings 0",
+    "build": "node scripts/clean.mjs dist && tsc -p tsconfig.build.json",
+    "test": "node scripts/clean.mjs build && tsc -p tsconfig.json && node --test \"build/test/**/*.test.js\"",
+    "check": "npm run check:format && npm run check:lint && npm test && npm run build",
+    "prepack": "npm run build"
+  },
+  "dependencies": {
+    "docx": "^9.21.0",
+    "yauzl": "^3.4.0"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@types/node": "^22.20.8",
+    "@types/yauzl": "^3.4.0",
+    "eslint": "^10.17.0",
+    "marked": "^18.4.4",
+    "prettier": "^3.10.3",
+    "saxes": "^6.0.0",
+    "typescript": "~6.0.3",
+    "typescript-eslint": "^8.77.0"
+  }
+}
