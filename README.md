@@ -1,5 +1,7 @@
 # chatlogbook
 
+[![CI](https://github.com/NAVEEN001138/chatlogbook/actions/workflows/ci.yml/badge.svg)](https://github.com/NAVEEN001138/chatlogbook/actions/workflows/ci.yml)
+
 Some courses ask for a log of every AI prompt you used: the date, the tool, the prompt, the answer, and what you did with it. `chatlogbook` builds that log from the chats that are already on your computer, after the work is done.
 
 It fills in the date, tool, model, prompt and answer. **You** write the aim, the changes and the reflection. The tool never writes those for you.
@@ -10,13 +12,15 @@ It fills in the date, tool, model, prompt and answer. **You** write the aim, the
 
 It is for students whose course requires a prompt log, above all in programming courses. Teachers can publish one [template file](docs/templates.md) for a whole class.
 
-Status: version 0.1.0, not released yet. See [Limits](#limits) before you rely on it.
+Status: version 0.1.0, an early version without a release on npm. See [Limits](#limits) before you rely on it.
 
 ## Start in 60 seconds
 
-You need [Node.js](https://nodejs.org) 22.13 or later. The package is not on npm yet, so install it from a copy of this repository:
+You need [Node.js](https://nodejs.org) 22.13 or later. The package is not on npm yet, so install it from this repository:
 
 ```sh
+git clone https://github.com/NAVEEN001138/chatlogbook.git
+cd chatlogbook
 npm ci
 npm pack
 npm install --global ./chatlogbook-0.1.0.tgz
@@ -118,7 +122,7 @@ The draft holds your chats as plain text. Keep it out of shared folders and out 
 
 - **It proves nothing.** You can leave chats out or edit the text. The log shows counts, but the draft is an ordinary file that you control.
 - **The ChatGPT reader has only been tested with invented exports**, not with a real one. An earlier build of the Claude Code and Codex readers was tried on the real history of one computer, where only counts were checked. The current build, with its commands and its rules for hiding, has only run on invented chats.
-- It has only been run on Windows so far. The automatic checks for Linux and macOS are written but have not run yet.
+- The automatic tests run on Linux, macOS and Windows with invented chats. It has been used by hand on Windows only.
 - These file formats are not documented by their makers and can change at any time.
 - It only sees chats that are still on this computer. Claude Code deletes old chats after a while ([`cleanupPeriodDays`](https://code.claude.com/docs/en/settings-reference)), so collect during the course, not only at the end.
 - No readers yet for Claude.ai, Gemini, Copilot, Cursor or Antigravity.
