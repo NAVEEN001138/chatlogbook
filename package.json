@@ -45,10 +45,10 @@
     "@types/node": "^22.20.8",
     "@types/yauzl": "^3.4.0",
     "eslint": "^10.17.0",
-    "marked": "^18.4.4",
+    "marked": "^18.4.5",
     "prettier": "^3.10.3",
     "saxes": "^6.0.0",
     "typescript": "~6.0.3",
-    "typescript-eslint": "^8.77.0"
+    "typescript-eslint": "^8.79.0"
   }
 }
